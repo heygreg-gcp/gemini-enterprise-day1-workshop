@@ -1,0 +1,78 @@
+{
+  "_comment": "Synthetic workshop data: for training use only — sample Glean Workflow Mode JSON export",
+  "schemaVersion": "1.0",
+  "agentId": "cymbal-escalation-triage-wf-002",
+  "name": "Customer Escalation SLA Triage",
+  "mode": "WORKFLOW",
+  "description": "Triages Priority 1 and Priority 2 customer escalations against the Escalation SLA Policy, calculates SLA breach risk, and drafts an escalation brief for leadership review.",
+  "triggers": [
+    {
+      "type": "INPUT_FORM",
+      "fields": [
+        {
+          "key": "account_name",
+          "label": "Account Name",
+          "placeholder": "[[account_name]]",
+          "required": true
+        },
+        {
+          "key": "severity_level",
+          "label": "Severity Level (Priority 1, Priority 2, or Priority 3)",
+          "placeholder": "[[severity_level]]",
+          "required": true
+        },
+        {
+          "key": "hours_open",
+          "label": "Hours Since Reported",
+          "placeholder": "[[hours_open]]",
+          "required": true
+        }
+      ],
+      "scheduling": {
+        "enabled": true,
+        "recommendedCron": "0 8 * * MON",
+        "timezone": "America/New_York",
+        "note": "Optional weekly Monday 8 AM open-escalation rollup"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step_1_policy_lookup",
+      "type": "GLEAN_SEARCH",
+      "description": "Locate the Customer Escalation SLA Policy document and extract exact response and resolution windows for [[severity_level]].",
+      "inputs": {
+        "query": "Customer Escalation SLA Policy [[severity_level]]"
+      }
+    },
+    {
+      "id": "step_2_account_context",
+      "type": "GLEAN_SEARCH",
+      "description": "Gather recent emails, chat threads, and open tickets for [[account_name]] over the past seven days.",
+      "inputs": {
+        "query": "[[account_name]] escalation blocker status"
+      }
+    },
+    {
+      "id": "step_3_sla_branch",
+      "type": "CONDITIONAL_BRANCH",
+      "description": "Compute exact elapsed hours ([[hours_open]]) versus the SLA window from step_1_policy_lookup.",
+      "branches": [
+        {
+          "condition": "Priority 1 OR elapsed hours >= 75% of SLA window",
+          "action": "Flag as BREACH RISK in bold, assign executive sponsor review, and draft an urgent escalation summary."
+        },
+        {
+          "condition": "Within normal SLA threshold",
+          "action": "Produce a standard status summary table with next check-in time."
+        }
+      ]
+    },
+    {
+      "id": "step_4_draft_outreach",
+      "type": "ACTION",
+      "tool": "email_create_draft",
+      "description": "Prepare an unsent escalation summary draft addressed to escalation-desk@example.com with the SLA table, root cause, and owner. Do not send automatically."
+    }
+  ]
+}

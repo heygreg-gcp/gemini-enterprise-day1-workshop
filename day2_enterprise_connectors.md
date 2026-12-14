@@ -1,16 +1,16 @@
-# Gemini Day 1 value workshop: modular connector add-ons
+# Day 2A: Enterprise connectors
 
 **Audience:** Customer administrators, data analysts, operations leads, and engineering teams extending Day 1 value beyond Google Workspace or Microsoft 365
-**Prerequisites:** Base Day 1 setup completed and target add-on connector enabled in [Gemini Admin Console](https://gemini.admin.google.com)
+**Prerequisites:** Base Day 1 setup completed and target Day 2 connector enabled in [Gemini Admin Console](https://gemini.admin.google.com)
 **Last updated:** December 14, 2026
 
-## Extend Day 1 value with plug-and-play system connectors
+## Extend Day 1 value with enterprise system connectors
 
-Once attendees master core delegation on Google Workspace or Microsoft 365, add one or two targeted operational connectors that match their highest-value team workflows. Every following add-on works through the same Model Context Protocol (MCP), Agent Gateway, per-user OAuth permissions, and human approval model—no bulk data mirroring or separate agent silos required.
+Once attendees master core delegation on Google Workspace or Microsoft 365, connect one or two targeted operational systems that match their highest-value team workflows. Every Day 2A connector module works through the same Model Context Protocol (MCP), Agent Gateway, per-user OAuth permissions, and human approval model—no bulk data mirroring or separate agent silos required. (Looking to move existing work from Claude or Glean instead? Return to [Day 2: Scale and migrate](day2_overview.md) and open [Day 2B: Migrate from Claude](day2_migrate_claude.md) or [Day 2C: Migrate from Glean](day2_migrate_glean.md).)
 
-The following table helps facilitators choose the right 15- to 20-minute add-on module for each customer audience:
+The following table helps facilitators choose the right 15- to 20-minute connector module for each customer audience:
 
-| Add-on module | Target persona | Primary business outcome | Launch status (December 2026) |
+| Connector module | Target persona | Primary business outcome | Launch status (December 2026) |
 | :--- | :--- | :--- | :--- |
 | **Add-On 1: BigQuery (first-party connector)** | Merchandising, Finance, Analytics, Operations | Run live SQL queries and blend structured warehouse key performance indicators (KPIs) with unstructured docs and policies | Public Preview (first-party connector) |
 | **Add-On 2: Atlassian MCP (Jira and Confluence)** | Product, Engineering, IT, Project Management Office (PMO) | Triage open tickets, cross-reference runbooks, and draft status updates or new issues behind approval gates | General availability (GA; use Atlassian MCP v2) |

@@ -179,9 +179,9 @@ The following screenshot shows the **Authorize Microsoft 365** setup dialog conf
    * **Check Microsoft Purview Sensitivity Labels (RMS encryption):** Purview labels that apply Azure Rights Management (RMS) encryption make `.docx` and `.xlsx` files unreadable via Graph and crash spreadsheet scripts. Instruct attendees to use unencrypted `General` or `Public` files or the synthetic `starter_pack/` files during workshops.
    * **Pre-provision OneDrive for newly created test accounts:** On brand-new Microsoft 365 accounts, Exchange mailboxes provision automatically, while personal OneDrive sites return `404 ResourceNotFound: User's mysite not found` until the user signs in to OneDrive once (or an admin runs `Request-SPOPersonalSite` in SharePoint PowerShell). Have fresh test accounts open OneDrive once before the workshop.
 
-## Step 4: Enable optional modular add-on connectors (if in scope)
+## Step 4: Enable optional Day 2 enterprise connectors (if in scope)
 
-If your workshop includes an afternoon domain sprint or specialized data track, enable only the targeted add-ons listed in the Modular connector add-ons guide:
+If your engagement includes a Day 2 connector or platform-migration clinic, enable only the targeted systems listed in [Day 2: Scale and migrate](day2_overview.md) and [Day 2A: Enterprise connectors](day2_enterprise_connectors.md):
 
 * **BigQuery (Public Preview):** Point the connector at the customer Google Cloud Billing Project ID hosting the dataset, enable `bigquery.googleapis.com` (which activates the managed remote BigQuery MCP endpoint automatically—no separate `gcloud beta services mcp` command is needed), grant project-level `roles/bigquery.jobUser`, `roles/mcp.toolUser`, and `roles/serviceusage.serviceUsageConsumer`, and grant **`roles/bigquery.dataViewer` strictly at the workshop dataset level** (`GRANT` on schema for Cloud Identity groups, or BigQuery **Sharing > Permissions** or `bq update --source` for WIF `principalSet://...` principals using Entra Group Object ID GUIDs).
 * **Atlassian MCP (v2):** Enable **Atlassian MCP** for Jira and Confluence Cloud. Do not use the deprecated Rovo connector.
@@ -196,7 +196,8 @@ Attendees gain the highest Day 1 value working on their own non-sensitive inbox,
 * **Lab 5 sample spreadsheet (`variance_sample.xlsx` and `variance_sample.csv`):** A five-row synthetic regional sales revenue workbook for verifying exact calculations and approval gates.
 * **Fallback and Gemini Notebook sample PDFs (`q4_operational_priorities_plan.pdf`, `customer_escalation_sla_policy.pdf`, and `sample_rfp_cymbal_retail.pdf`):** Three single-page synthetic business documents for Zero-Connector Fallback attendees, Lab 6 Projects, and the **Gemini Notebook** closeout sprint.
 * **Backup Skills (`backup_skills/exec-meeting-prep.zip` and `backup_skills/variance-action-check.zip`):** Pre-built safety-net Skill archives for facilitators if an attendee falls behind in Lab 3 or Lab 5.
-* **Optional BigQuery demo setup (`setup_bigquery_demo.sql`):** Copies Google's public `thelook_ecommerce` tables into a pilot dataset with 30-day table expiration, dataset-scoped viewer setup, and full IAM teardown commands for Add-On 1.
+* **Optional BigQuery demo setup (`setup_bigquery_demo.sql`):** Copies Google's public `thelook_ecommerce` tables into a pilot dataset with 30-day table expiration, dataset-scoped viewer setup, and full IAM teardown commands for Day 2A (Add-On 1).
+* **Optional Day 2 migration practice files (`migration_samples/`):** Synthetic Claude memory export (`claude_exported_memories_sample.md`), Glean Auto Mode export (`glean_auto_mode_sample.zip`, `spec.yaml`, and `instructions.md`), and Glean Workflow Mode export (`glean_workflow_sample.json`) for running Day 2B and Day 2C without live legacy accounts.
 
 ## Step 6: Run a five-minute Day-0 smoke test
 
