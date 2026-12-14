@@ -86,7 +86,13 @@ Analyze this exported Glean Workflow mode JSON configuration and convert it into
 6. Output the finished `SKILL.md` and offer to save it as a reusable Gemini Skill.
 ```
 
-4. **Review, save, and test the `>= 75%` decimal branch:** Inspect the generated Skill via **Preview**, verify the **"Admin follow-up required"** table flags `proprietary_incident_paging_webhook`, select **Save skill** (or **Create skill**), and wait **15 to 30 seconds** until it shows **Active** under **Customize > Skills**. Then open a **New** task, attach `starter_pack/customer_escalation_sla_policy.pdf` (or paste `starter_pack/migration_samples/customer_escalation_sla_policy.md` if local uploads are restricted), and run:
+4. **Review, save, and test the `>= 75%` decimal branch:** Inspect the generated Skill via **Preview**, verify the **"Admin follow-up required"** table flags `proprietary_incident_paging_webhook`, select **Save skill** (or **Create skill**), and wait **15 to 30 seconds** until it shows **Active** under **Customize > Skills**.
+
+The following screenshot shows Gemini's converted skill package summary and inline **Save skill** card generated from `glean_workflow_sample.json`:
+
+![Gemini inline Save skill card for customer-escalation-sla-triage generated from an exported Glean Workflow JSON](images/37_ui_glean_save_skill.png)
+
+Then open a **New** task, attach `starter_pack/customer_escalation_sla_policy.pdf` (or paste `starter_pack/migration_samples/customer_escalation_sla_policy.md` if local uploads are restricted), and run:
 
 ```markdown
 /customer-escalation-sla-triage Account: Cymbal Retail, Severity: Priority 2, Business Hours Since Reported: 6.5. Use the attached or pasted Customer Escalation and SLA Policy (Priority 2 target resolution = one business day, or 8 business hours). Do not search live email; assume an active regional checkout slowdown affecting an Enterprise account with $312,000.00 in quarterly revenue. Pause at Phase 2 before creating any draft.

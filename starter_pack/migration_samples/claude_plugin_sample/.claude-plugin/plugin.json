@@ -1,0 +1,11 @@
+{
+  "name": "cymbal-ops-plugin",
+  "version": "1.2.0",
+  "description": "Synthetic training Claude Plugin bundle for Cymbal Retail commercial operations triage.",
+  "author": {
+    "name": "Cymbal Retail Operations (Synthetic)"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json"
+}

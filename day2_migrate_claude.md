@@ -73,6 +73,10 @@ Output everything in a single Markdown code block (use four backticks if any rul
 4. **Verify immediately:** Open **Customize > Memory > Memory logs** right away to confirm your durable rules appear cleanly with zero secrets.
    * **Note:** If you practiced with `claude_exported_memories_sample.md` (`Jordan Taylor` and `Cymbal Retail`) on your real corporate Gemini account, remember to delete those synthetic entries from **Memory logs** during Step 6 cleanup (never select **Reset**).
 
+The following screenshot shows Gemini's built-in **Import with Gemini** prompt bar with the **Attach your exported memories (.md, .txt)** selector:
+
+![Gemini Import with Gemini screen showing the Attach your exported memories button and pre-filled safety prompt](images/34_ui_import_memories.png)
+
 ## Step 2: Migrate Claude Projects (five minutes)
 
 Repeat these steps for each active Claude Project you want to move into Gemini:
@@ -95,6 +99,10 @@ Output everything in a single Markdown code block (save as project-export.md if 
 4. **Add instructions and reference files:** Select the **Files** tab inside your new Project, then select the folder (**Add files**) button to choose your source:
    * **Google Workspace:** Choose **Google Drive** (or **Upload files** if permitted) to attach `project-export.md` and reference docs, or choose **Add text** to paste standing instructions directly into **Notes** and select **Add text**.
    * **Microsoft 365 (or restricted local uploads):** Choose **Add text**, paste the scrubbed instructions from `project-export.md` into **Notes**, and select **Add text**. Choose **Microsoft 365** under **Add files** (or keep active PDFs and spreadsheets in an approved OneDrive or SharePoint folder) so Gemini reads them live via your connected Microsoft 365 connector.
+
+The following screenshot shows the **Files** tab inside a Gemini Project with the **Add files** options (**Upload files**, **Google Drive**, **Microsoft 365**, and **Add text**):
+
+![Gemini Project Files tab showing the Add files dropdown with Upload files, Google Drive, Microsoft 365, and Add text](images/35_ui_project_add_files.png)
 5. **Re-map stale connector names:** Switch to the **Tasks** tab inside the new Gemini Project and send:
 
 ```markdown
@@ -126,6 +134,10 @@ For each custom skill:
    * **Upload `.zip`, `SKILL.md`, or folder:** Select **+ Add skill > Upload**, choose **files** or **folder** (Gemini accepts `.zip` archives, standalone `SKILL.md` files, or a skill folder), and select **Continue** (you can attach additional helper files in the next step). Wait **15 to 30 seconds** for Gemini's automated safety scan and save to finish before leaving the page.
    * **Manual creation (when local file uploads are restricted or editing plain text):** Select **+ Add skill > Create manually**, enter **Name**, **Description**, and Markdown **Instructions** (paste only the Markdown body—omit the `---` YAML header block), use **Add files** if permitted for helper scripts, and select **Create**.
    * **Troubleshooting tip:** If the automated safety scan rejects a `.zip`, verify `SKILL.md` sits at the root (not nested two folders deep), check YAML frontmatter syntax, and remove unsupported binaries or obfuscated code.
+
+The following screenshot shows Gemini's **Upload a skill** modal highlighting `.zip`, `.md`, and folder support plus the `SKILL.md` naming rules:
+
+![Gemini Upload a skill modal showing ZIP or MD file and folder upload options and kebab-case SKILL.md requirements](images/36_ui_upload_skill_modal.png)
 4. **Verify and activate:** Open the skill card under **Customize > Skills > Discover > Created by you** (or **Installed**), inspect its **Files** tab, confirm it shows a checkmark (**Active**—select **Activate** if marked **Inactive**), and select **Use now** (or type `/<skill-name>` in a **New** task) to verify it runs cleanly.
 5. **Share and govern team Skills:** Share approved Skills user-to-user via **More options (`...`) > Download** and **+ Add skill > Upload** (or share plain-text `SKILL.md` files in an IT-managed, read-only Drive, SharePoint, or Git **Skills Catalog**). Because user-uploaded copies are independent, updating a team Skill requires owners to run **More options (`...`) > Replace skill** (and admins can audit, disable, or delete copies in **Gemini Admin Console > Library > Skills**). Gemini's automated scan checks archive safety and malware, while customer IT still owns code review of custom `scripts/` and never allows untrusted external `.zip` uploads.
 
@@ -176,6 +188,21 @@ Beyond Memories, Projects, individual Skills, and Artifacts, enterprise Claude d
 | **Claude in Chrome** (live browser DOM and form clicking) | **Browser use** targets **Q1 2027** | Wait for Q1 Browser use for legacy portals without APIs, or expose high-value portal actions through an IT-approved API or Playwright Cloud Run MCP server |
 | **Interactive MCP Apps** (live Figma, Canva, and Asana canvases inside chat) | **Adaptive experiences (MCP apps)** target **Q1 2027** | Connect those tools via standard connectors or Custom MCP today and render interactive dashboards or calculators in **Canvas** |
 | **Claude Code developer workflows** (`hooks.json`, local terminal, repo refactoring, audit proxies) | Wrong target product for a business web agent | Route software engineering seats to **Gemini CLI or Gemini Code Assist** (which support local filesystems, `hooks.json`, terminal execution, and local MCP), while consolidating knowledge-worker and Cowork seats onto Gemini Enterprise |
+
+### Optional five-minute drill: Unbundle a synthetic Claude Plugin
+
+Practice separating a bundled Claude Plugin into Gemini components using `starter_pack/migration_samples/claude_plugin_sample.zip` (or the unpacked files inside `starter_pack/migration_samples/claude_plugin_sample/`):
+
+1. Open the four synthetic files: `.claude-plugin/plugin.json`, `skills/q4-escalation-brief/SKILL.md`, `.mcp.json`, and `hooks/hooks.json`.
+2. Paste those files into a **New** Gemini task (or attach the bundle if permitted) and send:
+
+```markdown
+Unbundle this Claude Plugin (`cymbal-ops-plugin`) for Gemini Enterprise without saving a skill yet:
+1. Produce a clean Gemini `SKILL.md` with Claude-only frontmatter (`allowed-tools`, `model`) and `/mnt/skills/` paths removed, keeping the Phase 2 human approval pause intact.
+2. Output an "Admin handoff" table splitting the remote HTTPS MCP endpoint (`cymbal-service-desk-remote`) from the local `stdio` server (`local-csv-helper`) and showing where the `PreToolUse` hook moves in Gemini Admin Console.
+```
+
+3. Verify Gemini strips `allowed-tools`, `model`, and `/mnt/skills/`, routes `https://mcp.example.com/service-desk/v1` to **Gemini Admin Console > Library > Connectors > + Add MCP Server** (OAuth 2.0 plus PKCE), flags `npx` local `stdio` for built-in replacement or Cloud Run hosting, and maps `PreToolUse` write checks to Admin Console **`Ask`** or **`Block`** policies.
 
 ## Step 6: Verify and clean up your workspace (three minutes)
 

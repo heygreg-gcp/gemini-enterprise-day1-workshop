@@ -1,7 +1,7 @@
 # Gemini Day 1 value workshop: hands-on lab guide
 
 **Audience:** Business users, knowledge workers, analysts, and team leads (zero coding required)
-**Duration:** 105 minutes guided core labs (Labs 0 to 6), plus 30 minutes for Gemini Notebook, five-question knowledge check, Lab 7 cleanup, and ongoing support
+**Duration:** 105 minutes guided core labs (Labs 0 to 3, a 10-minute break, then Labs 4 to 6), plus 25 minutes for Gemini Notebook (10 minutes), five-question knowledge check (five minutes), and Lab 7 cleanup plus ongoing support (10 minutes)
 **Where to work:** Gemini on web (use the exact company sign-in link shared by your IT team or posted in the workshop chat—do not type bare `enterprise.gemini.google.com` or `enterprise.gemini.cloud.google` without your `/cid/` path, which returns a Page Not Found error)
 **Last updated:** December 14, 2026
 
@@ -12,6 +12,7 @@
 Download the practice files shared by your facilitator (from the companion `starter_pack/` folder) to your computer before Lab 0 so they are ready when needed:
 
 * **Do not unzip `.zip` archives:** Keep `workshop-seed-data.zip`, `exec-meeting-prep.zip`, and `variance-action-check.zip` compressed as `.zip` files when uploading them into Gemini (if your browser auto-unzips downloads, re-download or ask your facilitator for the intact `.zip`).
+* **Keep two handy companion sheets open:** Download the one-page [Gemini attendee quick-reference card](attendee_quick_reference.md) (printable PDF in `starter_pack/attendee_quick_reference.pdf`) for desk use after Day 1, and open [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) if you want Finance, Sales, Human Resources, Legal, or IT Operations scenarios in Labs 2, 3, and 5.
 * **Use non-sensitive, unencrypted data only:** Pick non-sensitive emails, meetings, and documents during December pilot workshops (on Microsoft 365, avoid files with Purview RMS encryption labels), or use the synthetic practice files in `starter_pack/`.
 
 If a step stalls or fails during a lab, use these quick fixes:
@@ -195,6 +196,10 @@ Turn the exact workflow we just completed into a reusable skill named "exec-meet
 
 **Checkpoint:** Your fresh task runs `/exec-meeting-prep` in a single prompt, skips repeated explanations, includes the new **Pre-Read Links** table from your manual edit, and exports cleanly as a shareable `.zip` archive.
 
+## Break and catch-up buffer (10 minutes)
+
+Take a 10-minute stretch break before Lab 4. If you fell behind during Lab 3, upload `starter_pack/backup_skills/exec-meeting-prep.zip` under **Customize > Skills > + Add skill > Upload** (or ask your facilitator for assistance) so everyone starts Lab 4 together.
+
 ## Lab 4: Automate recurring work with Scheduled Tasks (10 minutes)
 
 **Goal:** Automate a recurring operational routine using **Scheduled Tasks**, edit its **Plan**, and run an immediate test preview.
@@ -293,7 +298,7 @@ Using our Project reference files and live web context, work in parallel to crea
 
 **Checkpoint:** Your Project holds shared reference files across tasks, **Show summary > Subagents** displays three parallel helper runs, and Gemini synthesizes all three departmental briefs into one master table.
 
-## Closeout sprint: research curated sources in Gemini Notebook (15 minutes)
+## Closeout sprint: research curated sources in Gemini Notebook (10 minutes)
 
 When you need answers grounded in a curated set of trusted documents (with interactive inline passage citations and podcast-style briefings), use **Gemini Notebook for business** inside Gemini on web. Always verify citations against the linked source passage before sharing formal findings.
 

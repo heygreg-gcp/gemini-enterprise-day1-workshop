@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "send_email|post_channel_message|update_ticket",
+        "comment": "Synthetic Claude hook example: enforce human confirmation before outbound writes. Map this guardrail to Gemini Admin Console tool policies (Ask or Block) rather than client-side hooks."
+      }
+    ]
+  }
+}

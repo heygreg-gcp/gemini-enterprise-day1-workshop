@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "cymbal-service-desk-remote": {
+      "type": "http",
+      "url": "https://mcp.example.com/service-desk/v1",
+      "description": "Remote HTTPS MCP endpoint for read-only ticket lookup (register centrally in Gemini Admin Console with OAuth 2.0 + PKCE)."
+    },
+    "local-csv-helper": {
+      "command": "npx",
+      "args": ["-y", "@example/local-csv-inspector"],
+      "description": "Local stdio subprocess server (cannot register in Gemini Admin Console; replace with Gemini built-in spreadsheet analysis or host as remote HTTPS MCP)."
+    }
+  }
+}
