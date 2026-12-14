@@ -23,20 +23,21 @@ Complete these prerequisites three to five business days before the session (all
 * Workshop attendees explicitly assigned licenses (keep Auto-assign off for bounded pilots) and provided the exact company web sign-in link.
 * Base productivity connector enabled (**Google Workspace** or **Microsoft 365** with Entra ID assignment required, admin consent, and deny-by-default tool hardening) and verified via a five-minute smoke test.
 
-Choose between these two modular agenda formats (virtual or on-site):
+Choose from these three modular agenda formats (virtual or on-site):
 
 * **Half-day core workshop (three hours):** Welcome and web sign-in check (15 minutes); keynote and five-minute live demo (30 minutes); guided hands-on Labs 0 to 3 (60 minutes); guided hands-on Labs 4 to 6 (45 minutes); Gemini Notebook sprint (15 minutes), five-question knowledge check (five minutes), and Lab 7 cleanup plus ongoing support handoff (10 minutes). *(Tip: insert a five- to 10-minute break at the 1:45 mark by shortening Lab 0 for pre-connected Workspace tenants or trimming Notebook to 10 minutes; do not shorten Lab 0 for Microsoft 365 cohorts.)*
-* **Optional Day 2 tracks (Scale and migrate, 45 to 180 minutes):** Mix and match [Day 2A: Enterprise connectors](day2_enterprise_connectors.md) (BigQuery, Atlassian MCP, Salesforce, ServiceNow, Slack, or Custom MCP), [Day 2B: Migrate from Claude](day2_migrate_claude.md) (Memories, Projects, Custom Skills, Artifacts, Scheduled Tasks, and opt-in Claude 5.5 model choice), and [Day 2C: Migrate from Glean](day2_migrate_glean.md) (80/20 triage, Auto Mode `spec.yaml` and Workflow Mode `.json` conversion to editable Gemini Skills, Collections to Projects and Notebook, and optional read-only Glean MCP coexistence).
 * **Optional afternoon build sprint (three additional hours):** Role-based use-case ideation and ranking (30 minutes); small-team prototyping across two 60-minute stages to build one Skill, one Project, and one Scheduled Task per team (120 minutes); live team showcases and 30-day scorecard review (30 minutes).
+* **Optional Day 2 tracks (Scale and migrate, 30 to 180 minutes):** Mix and match [Day 2A: Enterprise connectors](day2_enterprise_connectors.md) (**BigQuery [Public Preview]**, **Atlassian Model Context Protocol [MCP] v2**, **Salesforce**, **ServiceNow**, **Slack [GA]**, or **Custom MCP [Preview]**), [Day 2B: Migrate from Claude](day2_migrate_claude.md) (Memories via **Import with Gemini**, Projects, custom skills, Artifacts, Scheduled Tasks, and opt-in Claude 5.5 models on separate pay-as-you-go billing), and [Day 2C: Migrate from Glean](day2_migrate_glean.md) (90-day triage, Auto mode and Workflow mode conversion to owner-editable Skills, Collections to Projects and Notebook, and optional read-only Glean MCP coexistence).
 
 
 ## Run the facilitator pre-flight checklist
 
 Complete these checks 24 hours and 30 minutes before going live so room logistics never stall the session:
 
-1. **T-24 hours:** Confirm the IT administrator completed the Day-0 smoke test as a non-admin attendee (including Gemini Notebook), shared the exact `/cid/` or Workforce Identity Federation (WIF) link, and verified that `starter_pack/` files download past corporate browser data loss prevention (DLP) rules (or pre-staged them in a shared Drive or SharePoint folder plus plain-text fallbacks).
-2. **T-24 hours:** Confirm whether optional third-party models (Claude) or add-on connectors are enabled, and pre-stage your five-minute live demo in a clean Chrome or Edge for Business work profile signed in only to your demo account.
-3. **T-30 minutes:** Post the company sign-in link and `starter_pack/` download link in the meeting chat, open the slide deck in Presenter View (noting that Slide 16 is for pre-work admin calls and can be skimmed in 30 seconds live), and keep backup `.zip` files ready (`exec-meeting-prep.zip` and `variance-action-check.zip`).
+1. **T-24 hours (Day 1 readiness):** Confirm the IT administrator completed the Day-0 smoke test as a non-admin attendee (including Gemini Notebook), shared the exact `/cid/` or Workforce Identity Federation (WIF) link, and verified that `starter_pack/` files download cleanly under corporate browser data loss prevention (DLP) rules (or pre-staged them in an IT-sanctioned Drive or SharePoint folder plus plain-text fallbacks).
+2. **T-24 hours (Day 2 discovery, when delivering Day 2 tracks):** Confirm which legacy platform is in scope (Claude, Glean, or enterprise connectors), verify non-production sandboxes for Day 2A connectors, confirm whether Glean admins pre-exported a **90-day agent usage report** (`Glean Admin Console > Insights > Agents`) and whether attendees hold Agent Builder export permissions, confirm where the customer will host its read-only team **Skills Catalog** (Drive, SharePoint, or Git), and confirm whether third-party Claude 5.5 models (plus pay-as-you-go spend caps) are approved by InfoSec and Procurement.
+3. **T-24 hours (demo prep):** Confirm whether optional third-party models (Claude) or Day 2 connectors are enabled, and pre-stage your five-minute live demo in a clean Chrome or Edge for Business work profile signed in only to your demo account.
+4. **T-30 minutes:** Post the company sign-in link and `starter_pack/` download link in the meeting chat, open the slide deck in Presenter View (noting that Slide 16 is for pre-work admin calls and can be skimmed in 30 seconds live, and Slides 29 and 30 cover optional Day 2B and Day 2C migrations), and keep backup `.zip` files ready (`exec-meeting-prep.zip` and `variance-action-check.zip`).
 
 
 ## Deliver the 30-minute keynote and five-minute live demo
@@ -51,7 +52,19 @@ Structure the opening 30 minutes around five tight beats so executives, IT leade
    * **CFO predictability:** Unified pooled monthly dollar quota on Enterprise Standard and Enterprise Plus plans (shared with eligible Gemini developer seats under your Enterprise plan), per-user pooled quota multipliers and project monthly spend limits live in Cloud Console, real-time usage visibility in Gemini Admin Console, and Google Cloud Flexible Savings Plan (FSP) commitment discounts on eligible usage. Commercial pricing and commitment schedules are provided separately in your organization's Google Cloud order form or proposal.
 5. **Honest GA boundaries (five minutes, Slide 13):** State clearly what runs as of December 9, 2026 versus Q1 2027 roadmap targets (informational only and subject to change) so there are zero surprises during labs:
    * **Live as of December 9, 2026:** Gemini on web and mobile, background multi-step Tasks, live steering, parallel helper tasks, Scheduled Tasks, personal Projects, four-layer Memory, Skills, Plugins, over 65 GA and Preview connectors (with BigQuery and Custom Model Context Protocol [MCP] in Preview), Gemini Notebook for business, Gemini 4 plus opt-in Claude on Google Cloud, Gemini Admin Console, and Global data residency.
-   * **Preview or Q1 2027 target roadmap (subject to change):** Personal and Team Minis (personal Preview off by default; Team Minis fast-follow), desktop app, built-in Slack and Microsoft Teams surfaces, OpenAI models in Gemini agent, shared team Projects, United States and European Union data residency, ISO certifications, SOC and PCI DSS compliance attestations, HIPAA eligibility (requiring an executed Business Associate Agreement [BAA]), Customer-Managed Encryption Keys (CMEK), hard per-user pay-as-you-go spend caps, and multi-instance development and production support.
+   * **Preview or Q1 2027 target roadmap (subject to change):** Personal and shared team agents (personal Preview off by default), desktop app, built-in Slack and Microsoft Teams surfaces, OpenAI models in Gemini agent, shared team Projects, United States and European Union data residency, ISO certifications, SOC and PCI DSS compliance attestations, HIPAA eligibility (requiring an executed Business Associate Agreement [BAA]), customer-managed encryption keys (CMEK), hard per-user pay-as-you-go spend caps, and multi-instance development and production support.
+
+
+## Run a Day 2 migration clinic or scale workshop
+
+Use this facilitator runbook when delivering a **90-minute migration clinic** or a **three-hour scale and migrate workshop** (reference Slides 21, 22, 29, and 30 in the customer deck):
+
+* **90-minute migration clinic beat sheet:**
+  1. **Triage and architecture mapping (15 minutes, Slides 21 and 29 or 30):** Review the 90-day usage report plus seasonal agents, separate Wave 1 direct migrations from Wave 2 coexistence and Wave 3 engineering redesigns, and run a **three-minute live conversion demo** (paste `glean_auto_mode_sample/spec.yaml` and `instructions.md`, or open **Customize > Memory > Import with Gemini** with `claude_exported_memories_sample.md`).
+  2. **Hands-on conversion lab (45 minutes):** Run Day 2B Steps 1 to 5 or Day 2C Exercises 1 to 3. Mixed Claude and Glean room? Split into two breakout lanes (both finish by minute 60) and provide `starter_pack/migration_samples/` to anyone without live export rights.
+  3. **Live approval-gate testing and cleanup (20 minutes):** Have every participant invoke one converted Skill via `/`, confirm it stops cleanly at Phase 2 without sending email, reset the model selector back to **Auto** if Claude 5.5 was tested, and delete synthetic `Jordan Taylor` Memory lines or practice Skills.
+  4. **Shared Skills Catalog and cutover checklist (10 minutes):** Establish a read-only, maintainer-controlled Drive, SharePoint, or Git **Skills Catalog** using versioned folders (`v1.0/`), define the weekly review owner who inspects `scripts/` before publishing, confirm the **More options (`...`) > Replace skill** upgrade step, and log Wave 1, Wave 2, and Wave 3 cutover owners in the Day 2 scorecard.
+* **Three-hour scale and migrate beat sheet:** Welcome and scope check (10 minutes, Slide 21); Day 2A enterprise connectors covering two priority systems (70 minutes, Slides 22 and 23); **break (10 minutes)**; Day 2B or Day 2C conversion lab plus live approval testing (75 minutes, Slide 29 or 30); shared Skills Catalog, workspace cleanup, and cutover handoff (15 minutes).
 
 
 ## Send workshop readiness and follow-up emails
@@ -71,9 +84,9 @@ Please complete these eight items using the Admin setup and prerequisites guide:
 1. Verify your Cloud Identity Gemini Admin group carries the Security label in Google Admin Console with zero nested non-security groups.
 2. Confirm your Cloud Billing account is linked to your Global Google-Hosted Project (GHP), distribute seats to global (Global) under Plans and billing > Distribute Licenses, and assign workshop seats (keep Auto-assign off for bounded pilots).
 3. If enabling optional Claude models, set a Project monthly spend limit and single-user quota multiplier in Cloud Console Usage & Spending before turning on Pay-as-you-go overages.
-4. Enable your base productivity connector (Google Workspace or Microsoft 365) in Gemini Admin Console under Library > Connectors. For pure Microsoft 365 tenants, disable Google Workspace connectors, instantiate the "Gemini Enterprise" Entra app (83280004-773d-476e-ae7c-ba67206b5af1), set Assignment required = Yes for your pilot group before granting admin consent, lock down Organization default tools to Block before scoping your Workshop User Group, review Conditional Access (device, IP, CAE, Token Protection, Sign-in Frequency) and Purview RMS encryption, and have fresh test accounts open OneDrive once.
+4. Enable your base productivity connector (Google Workspace or Microsoft 365) in Gemini Admin Console under Library > Connectors. For pure Microsoft 365 tenants, disable Google Workspace connectors, instantiate the "Gemini Enterprise" Entra app (83280004-773d-476e-ae7c-ba67206b5af1), set Assignment required = Yes for your pilot group before granting admin consent, lock down Organization default tools to Block before scoping your Workshop User Group, review Conditional Access (device, IP, Continuous Access Evaluation [CAE], Token Protection, Sign-in Frequency) and Purview Azure Rights Management (RMS) encryption, and have fresh test accounts open OneDrive once.
 5. Keep Ask approval policies active on Gmail or Outlook Create Draft so attendees test real safety checks during Lab 5.
-6. Confirm starter_pack files download cleanly past browser DLP policies (or stage them in a shared Drive or SharePoint folder plus plain-text copies for Projects and Notebook).
+6. Confirm starter_pack files download cleanly under browser data loss prevention (DLP) policies (or stage approved files in a sanctioned Drive or SharePoint folder plus plain-text copies for Projects and Notebook).
 7. Verify Gemini Notebook opens cleanly for a non-admin attendee.
 8. Run the five-minute Day-0 smoke test as a non-admin attendee and reply with your verified company sign-in link (/cid/ or Workforce Identity Federation URL).
 
@@ -103,7 +116,7 @@ Thanks,
 {Facilitator name}
 ```
 
-### Template 3: Post-workshop follow-up and support handoff (Day 2)
+### Template 3: Post-workshop follow-up and support handoff (one business day after Day 1)
 
 **Subject:** `Resources and next steps from your Gemini Day 1 value workshop`
 
@@ -113,8 +126,8 @@ Hi team,
 Thanks for joining yesterday's Gemini Day 1 value workshop. You built reusable Skills, tested exact verified calculations with approval checks, automated a recurring Scheduled Task, and ran parallel project briefs.
 
 Keep momentum going this week with three next steps:
-1. Share a Skill with a teammate: open Customize > Skills, select More options (...) > Download, and share the .zip archive via a Drive, OneDrive, or SharePoint link so teammates can import it via + Add skill > Upload.
-2. Put one recurring workflow into production: refine the Skill or Scheduled Task you built and track weekly time saved against your pilot scorecard (note that unattended Scheduled Tasks pause automatically after 14 days without an interactive Gemini session and resume the next time you sign in).
+1. Share a Skill with a teammate: open Customize > Skills, select More options (...) > Download, and publish the reviewed .zip archive (or plain-text SKILL.md) to your team's approved Skills Catalog so teammates can import it via + Add skill > Upload (or Create manually).
+2. Put one recurring workflow into production (or schedule a Day 2 clinic): refine the Skill or Scheduled Task you built and track weekly time saved against your pilot scorecard (note that unattended Scheduled Tasks pause automatically after 14 days without an interactive Gemini session and resume the next time you sign in). If your teams want to connect BigQuery, Jira, Salesforce, or ServiceNow—or migrate existing Claude or Glean workflows—reply to schedule a focused Day 2 Scale and Migrate clinic.
 3. Use the right support path: select Send feedback inside Gemini strictly for product suggestions (do not attach confidential screenshots). For any bug, broken connector, or account issue that needs an investigation or timeline, contact your Gemini Administrator with your Task ID (found under More actions (...) > Show diagnostic info) so they can open a tracked Support Case in Gemini Admin Console.
 
 Bookmark these official guides for self-paced learning:
@@ -140,16 +153,19 @@ Keep this recovery cheat sheet open during delivery so a single workspace hiccup
 | Brand-new Microsoft 365 test user hits OneDrive `mysite not found` | Have the attendee open OneDrive in a separate browser tab once (takes 30 seconds to provision) or attach files locally | Run `Request-SPOPersonalSite` in SharePoint PowerShell when staging future Microsoft 365 test cohorts |
 | Third-party models (Claude) do not appear in the model selector | Keep the room on **Auto** (Gemini 4 smart routing) and skip only the two-model comparison bullet in the Bonus sprint | Admin sets a project spend limit, enables Pay-as-you-go overages, toggles Claude on in Gemini Admin Console **Configurations**, and waits 15 minutes |
 | Labs 2 or 3 run 10 minutes behind schedule | Have attendees upload `exec-meeting-prep.zip` (or `variance-action-check.zip` for Lab 5) from `starter_pack/backup_skills/` under **Customize > Skills > + Add skill > Upload** (15 seconds) so the whole room stays together for Labs 4 to 6 | Attendees customize their uploaded Skill manually after the session |
-| BigQuery returns `403 Permission Denied` during Day 2A (Add-On 1) | Share screen on facilitator's sandbox tenant to finish the query demo | Verify the three project-level IAM roles plus dataset-scoped `bigquery.dataViewer` (via Console or `bq update --source` with Entra Group Object ID GUID for WIF), confirm `bigquery.googleapis.com` is enabled on the customer billing project, and check VPC-SC ingress rules |
-| Claude or Glean Skill upload fails safety scan or hits browser DLP during Day 2B or Day 2C | Have attendees open **Customize > Skills > + Add skill > Create manually** and paste the converted `SKILL.md` text directly | Verify top-level `SKILL.md` uses valid lowercase kebab-case `name` (64 characters or fewer), scrub any hardcoded API keys or tokens, and align browser DLP upload rules with IT |
-| Glean migration workflow depends on event webhooks or service-account bulk import | Keep Wave 1 focused on user-imported Chat, Input Form, and Schedule agents so authors retain edit rights, and log webhook triggers for Wave 3 engineering review | Never bulk-import user agents under a central service account (locks authors to view-only); use Glean's read-only MCP Server for phased coexistence and route event-driven triggers to Cloud Run, ADK, or Workspace Studio |
-| Corporate browser policy blocks local file uploads | Connected users: reference shared Drive or SharePoint copies of `starter_pack/` by file name (Labs 0–5); Fallback, Projects, and Notebook users: paste plain-text copies into the prompt, **Add text**, **Copied text**, or **Create manually** | Align corporate browser DLP upload policies with IT before expanding to additional cohorts |
+| BigQuery returns `403 Permission Denied` during Day 2A (Module 1) | Share screen on facilitator's sandbox tenant to finish the query demo | Verify the three project-level Identity and Access Management (IAM) roles plus dataset-scoped `bigquery.dataViewer` (via Console or `bq update --source` with Entra Group Object ID GUID for WIF), confirm `bigquery.googleapis.com` is enabled on the customer billing project, and check VPC Service Controls (VPC-SC) ingress rules |
+| Day 2A SaaS connector hiccup (Atlassian grayed-out site, Salesforce IP block, Slack token drop, or Custom MCP wait) | Pivot to facilitator sandbox demo so the room stays on pace | Atlassian: verify active `.atlassian.net` site; Salesforce: check Connected App and Login IP Ranges; Slack: disconnect unused test tenants (two-token limit); Custom MCP: wait 10 minutes after saving and retry in a new task |
+| Attendee lacks live Claude access, Glean export rights, or pre-pulled 90-day usage report during Day 2B or 2C | Have them use the full synthetic practice pack under `starter_pack/migration_samples/` (Steps 1 to 5 for Claude; Exercises 1 to 3 for Glean) | For production waves, have Glean Admins or Insights Moderators export 90-day usage from **Insights > Agents** ahead of time and verify Claude **Code execution** or local `.claude/skills/` access |
+| Claude or Glean Skill upload fails safety scan, takes >15 seconds, or hits local upload restrictions | Wait up to 30 seconds for the scan to finish; if local uploads are restricted by IT policy, use IT-approved **+ Add skill > Create manually** (separate **Name**, **Description**, and Markdown body -> **Create**) with synthetic text only | Verify `SKILL.md` sits at the `.zip` root (no double folder or `__MACOSX`), use valid lowercase kebab-case `name` (64 chars max, no `--`), scrub secrets before upload, and align browser DLP allowlisting with IT |
+| Glean migration depends on event webhooks, `OAuth Admin` actions, or central service-account import | Focus Wave 1 on owner-uploaded Chat, Input Form, and Schedule agents so authors retain edit rights, and log webhooks or `OAuth Admin` actions for Wave 3 engineering review | Never bulk-import user agents under a central service account (locks authors to view-only); use a tightly scoped read-only Glean MCP server (OAuth Static Client plus PKCE) for Wave 2 coexistence and route webhooks to Cloud Run, Agent Development Kit (ADK), Workspace Studio, or Power Automate |
+| Duplicate alerts or sticky Claude billing after Day 2B or 2C testing | Have attendees switch the model picker back to **Auto** immediately after testing Claude 5.5, pause source Claude schedules, and disable scheduling on migrated Glean agents | Remind attendees to delete synthetic `Jordan Taylor` lines from **Memory logs** (never select **Reset**) and remove temporary practice Skills via **More options (`...`) > Delete** |
+| Corporate browser policy blocks local file uploads | Never bypass corporate DLP for confidential data; connected users reference IT-staged Drive or SharePoint copies of `starter_pack/` (Labs 0 to 5), or use InfoSec-approved synthetic text in **Add text**, **Copied text**, or **Create manually** | Align corporate browser DLP allowlisting for the managed tenant URL with InfoSec before expanding cohorts |
 | Lab 7 cleanup cannot delete Gmail or Outlook drafts via prompt | Tell attendees to discard test drafts directly inside **Gmail > Drafts > Discard drafts** or **Outlook > Drafts** | Expected behavior (Gmail connector omits delete-draft, and IT admins commonly block Outlook Delete tools) |
 
 
 ## Run the five-question Day 1 workshop quiz
 
-Keep the screen paused on Slide 24 (or press `B` to blank the screen) while reading these five questions aloud, then advance to Slide 25 to recap the answers (note for the Gemini Notebook RFP gap exercise: remind attendees that Q1 2027 targets such as EU residency, SOC/ISO, and CMEK must be flagged as **roadmap gaps, subject to change**, rather than confirmed December GA capabilities):
+Keep the screen paused on Slide 24 (or press `B` to blank the screen) while reading these five questions aloud, then advance to Slide 25 to recap the answers (note for the Gemini Notebook Request for Proposal [RFP] gap exercise: remind attendees that Q1 2027 targets such as EU residency, SOC and ISO attestations, and CMEK must be flagged as **roadmap gaps, subject to change**, rather than confirmed December GA capabilities):
 
 1. **Question 1—From chat to autonomous delegation:** What is the biggest difference between using a traditional AI chatbot and delegating a task to Gemini?
    * A) You must stay on the browser tab and prompt every step manually.
@@ -177,17 +193,38 @@ Keep the screen paused on Slide 24 (or press `B` to blank the screen) while read
    * **C)** *(Correct)* When you need source-grounded answers with interactive inline citations, Mind Maps, and Audio or Video Overviews anchored to a curated set of documents.
    * D) When you want to browse open web trends without any uploaded sources.
 
+### Run the four-question Day 2 knowledge check (for Day 2 clinics)
 
-## Capture afternoon use cases and score Day 1 outcomes
+Use these four quick questions at the end of a Day 2 migration or connector clinic:
+
+1. **Question 1—Triage and edit ownership:** Why should business workflow owners upload their converted `.zip` Skills directly rather than having IT bulk-import 200 legacy Glean agents under a single service account?
+   * **Answer:** A 90-day triage (plus seasonal tagging) eliminates bot sprawl first, and direct owner upload preserves edit rights—bulk service-account imports lock original authors into view-only access.
+2. **Question 2—Third-party model governance:** What must an administrator configure before teams use **Claude Opus 5.5** or **Claude Sonnet 5.5** inside Gemini?
+   * **Answer:** Third-party models launch default off and are excluded from pooled seat quota; an admin must obtain partner-terms approval, set a **Project monthly spend limit**, turn on **Pay-as-you-go Usage Above Quota**, and enable Anthropic models under **Configurations > General > Third-party and partner models**.
+3. **Question 3—Memory versus Skills:** When migrating from Claude, what belongs in **Memory** versus **Skills**?
+   * **Answer:** Keep **Memory** lean for personal role, tone, and formatting preferences (imported via **Customize > Memory > Import with Gemini**), and package multi-step workflows and checklists into **Skills** so they load only when invoked.
+4. **Question 4—Coexistence and security boundaries:** How should IT secure a temporary **Glean MCP** coexistence bridge and Phase 2 approval prompts?
+   * **Answer:** Enforce read-only tool allowlists on both Glean and Gemini (`Organization = Block` and `Access for new tools = Block`), scope strictly to non-regulated long-tail datasources with a 30- to 90-day sunset date, and back every Skill's Phase 2 chat pause with Admin Console **`Ask`** or **`Block`** tool policies.
+
+
+## Capture afternoon use cases and score Day 1 and Day 2 outcomes
 
 During the optional afternoon build sprint (or at the close of a half-day session), guide teams to select **three to five pilot use cases** using this scorecard template. For Zero-Connector Fallback teams, build the Skill on uploaded non-sensitive exports in Stage 2, schedule a weekly Web Search intelligence brief with a conversational approval pause in Stage 3, and log connector approval as a Week 1 IT follow-up (`Partial` status):
 
-| Use case name and business owner | Target systems (Base and Add-on) | Day 1 pattern (Task, Skill, Schedule, Project, or Notebook) | Approval check required | Baseline time versus target outcome | Pilot status (Working, Partial, Blocked) |
+| Use case name and business owner | Target systems (Base and Day 2) | Day 1 pattern (Task, Skill, Schedule, Project, or Notebook) | Approval check required | Baseline time versus target outcome | Pilot status (Working, Partial, Blocked) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | *Example: Monday Executive Business Review* | *Workspace or Microsoft 365 and BigQuery* | *Reusable Skill and Monday 8 AM Scheduled Task* | *Allow once before drafting stakeholder email* | *Illustrative example (not a guaranteed outcome): four hours manual reduced to a 15-minute review* | *Working* |
 | *Customer use case 1* | | | | | |
 | *Customer use case 2* | | | | | |
 | *Customer use case 3* | | | | | |
+
+When running a **Day 2 migration clinic**, track legacy Claude and Glean assets using this cutover scorecard:
+
+| Legacy asset and source | Business owner | 90-day runs (or seasonal) | Wave (1, 2, 3, or Retire) | Gemini target pattern | Legacy schedule paused and target cutover |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| *Example: QBR Account Briefing (Glean Auto)* | *Commercial Operations Lead* | *Quarterly (seasonal)* | *Wave 1 (Direct)* | *Owner Skill (`qbr-account-briefing-builder`) in Skills Catalog* | *Paused in Glean; cutover Week 2* |
+| *Legacy asset 1* | | | | | |
+| *Legacy asset 2* | | | | | |
 
 After the workshop, track weekly adoption, task completion rate, response time, and retention directly in Gemini Admin Console under **Analytics**:
 

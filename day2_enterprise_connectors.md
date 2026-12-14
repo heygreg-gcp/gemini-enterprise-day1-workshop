@@ -8,19 +8,19 @@
 
 Once attendees master core delegation on Google Workspace or Microsoft 365, connect one or two targeted operational systems that match their highest-value team workflows. Every Day 2A connector module works through the same Model Context Protocol (MCP), Agent Gateway, per-user OAuth permissions, and human approval model—no bulk data mirroring or separate agent silos required. (Looking to move existing work from Claude or Glean instead? Return to [Day 2: Scale and migrate](day2_overview.md) and open [Day 2B: Migrate from Claude](day2_migrate_claude.md) or [Day 2C: Migrate from Glean](day2_migrate_glean.md).)
 
-The following table helps facilitators choose the right 15- to 20-minute connector module for each customer audience:
+The following table helps facilitators choose the right 15- to 20-minute connector module for each customer audience (roadmap targets are informational only, subject to change without notice, and are not purchasing commitments):
 
 | Connector module | Target persona | Primary business outcome | Launch status (December 2026) |
 | :--- | :--- | :--- | :--- |
-| **Add-On 1: BigQuery (first-party connector)** | Merchandising, Finance, Analytics, Operations | Run live SQL queries and blend structured warehouse key performance indicators (KPIs) with unstructured docs and policies | Public Preview (first-party connector) |
-| **Add-On 2: Atlassian MCP (Jira and Confluence)** | Product, Engineering, IT, Project Management Office (PMO) | Triage open tickets, cross-reference runbooks, and draft status updates or new issues behind approval gates | General availability (GA; use Atlassian MCP v2) |
-| **Add-On 3: Salesforce** | Sales, Account Teams, Revenue Operations | Prepare account briefings, inspect pipeline health, and draft customer relationship management (CRM) follow-up notes with approval checks | GA (plus partner Salesforce plugin) |
-| **Add-On 4: ServiceNow** | IT Operations, Service Desk, Security | Correlate open incidents against runbooks, summarize Service Level Agreement (SLA) risk, and draft ticket updates behind approval gates | GA (per-user OAuth) |
-| **Add-On 5: Slack** | Cross-functional teams on Slack | Synthesize channel threads with email and docs to track blockers and action items | GA connector (built-in Slack surface targeting Q1 2027) |
-| **Add-On 6: Bring-Your-Own Custom MCP** | Platform Engineering, Cloud Architects | Connect proprietary internal APIs or Google remote MCP servers (such as Cloud Storage MCP) behind OAuth | Preview |
+| **Module 1: BigQuery (first-party connector)** | Merchandising, Finance, Analytics, Operations | Run live SQL queries and blend structured warehouse key performance indicators (KPIs) with unstructured docs and policies | Public Preview (first-party connector) |
+| **Module 2: Atlassian MCP (Jira and Confluence)** | Product, Engineering, IT, Project Management Office (PMO) | Triage open tickets, cross-reference runbooks, and draft status updates or new issues behind approval gates | General availability (GA; use Atlassian MCP v2) |
+| **Module 3: Salesforce** | Sales, Account Teams, Revenue Operations | Prepare account briefings, inspect pipeline health, and draft customer relationship management (CRM) follow-up notes with approval checks | GA (plus partner Salesforce plugin) |
+| **Module 4: ServiceNow** | IT Operations, Service Desk, Security | Correlate open incidents against runbooks, summarize Service Level Agreement (SLA) risk, and draft ticket updates behind approval gates | GA (per-user OAuth) |
+| **Module 5: Slack** | Cross-functional teams on Slack | Synthesize channel threads with email and docs to track blockers and action items | GA connector (built-in Slack surface targeting Q1 2027, subject to change) |
+| **Module 6: Bring-your-own Custom MCP** | Platform Engineering, Cloud Architects | Connect proprietary internal APIs or Google remote MCP servers (such as Cloud Storage MCP) behind OAuth | Preview |
 
 
-## Add-On 1: BigQuery—live data analysis and policy cross-checks
+## Module 1: BigQuery live data and policy checks
 
 **Best for:** Retail, consumer packaged goods (CPG), Finance, and Operations teams waiting days for analysts to pull numbers into spreadsheets.
 
@@ -33,15 +33,15 @@ The following table helps facilitators choose the right 15- to 20-minute connect
 
 3. Grant workshop attendees least-privilege Identity and Access Management (IAM) roles (using `group:<email>` for Cloud Identity, or `principalSet://iam.googleapis.com/locations/global/workforcePools/<POOL_ID>/group/<ENTRA_GROUP_OBJECT_ID_GUID>` for Workforce Identity Federation [WIF]—always use the Entra Group Object ID GUID rather than a display name):
    * **Project level:** `roles/bigquery.jobUser`, `roles/mcp.toolUser`, and `roles/serviceusage.serviceUsageConsumer`.
-   * **Dataset level only (never project-wide):** Grant `roles/bigquery.dataViewer` strictly on your target workshop dataset so attendees cannot read unrelated warehouse tables. Use ``GRANT `roles/bigquery.dataViewer` ON SCHEMA ...`` for Cloud Identity groups, or use BigQuery **Sharing > Permissions** / `bq update --source` for WIF `principalSet://...` principals (BigQuery SQL `GRANT` does not accept `principalSet://` identifiers).
-4. Optional synthetic dataset and cloud financial operations (FinOps) guardrail: run `starter_pack/setup_bigquery_demo.sql` (includes 30-day table auto-expiration, `--location=US`, dataset-scoped access instructions, and full IAM teardown commands) to copy Google's public `bigquery-public-data.thelook_ecommerce` tables into a pilot dataset. On a **dedicated pilot project only** (never a shared production project running ETL or BI service accounts), an admin holding `roles/servicemanagement.quotaAdmin` can also cap BigQuery **Query usage per day per user** (`QueryUsagePerUserPerDay`) at 50 GB in Google Cloud Console under **IAM & Admin > Quotas & System Limits**.
+   * **Dataset level only (never project-wide):** Grant `roles/bigquery.dataViewer` strictly on your target workshop dataset so attendees cannot read unrelated warehouse tables. Use ``GRANT `roles/bigquery.dataViewer` ON SCHEMA ...`` for Cloud Identity groups, or use BigQuery **Sharing > Permissions** or `bq update --source` for WIF `principalSet://...` principals (BigQuery SQL `GRANT` does not accept `principalSet://` identifiers).
+4. Optional synthetic dataset and cloud financial operations (FinOps) guardrail: run `starter_pack/setup_bigquery_demo.sql` (includes 30-day table auto-expiration, `--location=US`, dataset-scoped access instructions, and full IAM teardown commands) to copy Google's public `bigquery-public-data.thelook_ecommerce` tables into a pilot dataset. On a **dedicated pilot project only** (never a shared production project running extract, transform, and load [ETL] or business intelligence [BI] service accounts), an admin holding `roles/servicemanagement.quotaAdmin` can also cap BigQuery **Query usage per day per user** (`QueryUsagePerUserPerDay`) at 50 GB in Google Cloud Console under **IAM & Admin > Quotas & System Limits**.
 
 ### End-user hands-on exercise (20 minutes)
 
 1. Open **Customize > Connectors**, select **Connect** on **BigQuery**, and complete your work account sign-in (Cloud Identity Google account, or WIF federated sign-in where configured for your tenant).
 2. **Warm-up query:** Run a live natural-language warehouse question:
    `Using our connected BigQuery dataset, calculate the most recent full week's total orders, total revenue, average order value, and return rate compared to the prior week present in the dataset. Show the SQL you ran and format numbers per my Memory preferences.`
-3. **Cross-source synthesis (the real Day 1 unlock):** Blend structured BigQuery data with an unstructured policy document in Drive or SharePoint:
+3. **Cross-source synthesis (high-impact Day 2 unlock):** Blend structured BigQuery data with an unstructured policy document in Drive or SharePoint:
    `Identify the top three product categories or segments exceeding our return or variance threshold in BigQuery over the most recent 30 days of data in the dataset, cross-reference them against our policy document and regional status notes in Drive or OneDrive, and build a one-page action plan with an interactive HTML chart.`
 4. **Package as a reusable Skill:** Prompt Gemini to save this BigQuery-plus-Docs workflow as a reusable Skill so business leaders can re-run it weekly without writing SQL.
 
@@ -50,13 +50,13 @@ The following table helps facilitators choose the right 15- to 20-minute connect
 * **VPC Service Controls (VPC-SC):** If your customer BigQuery project sits inside a VPC-SC perimeter, calls from the external GHP return `403 PERMISSION_DENIED` unless a VPC-SC ingress policy permits your pilot principals and agent identity to call `bigquery.googleapis.com` MCP methods (or run December pilots in an isolated non-perimeter sandbox project).
 
 
-## Add-On 2: Atlassian MCP (Jira and Confluence Cloud)—sprint and incident triage
+## Module 2: Atlassian MCP sprint and incident triage
 
 **Best for:** Product managers, engineering leads, and PMO teams reconciling Jira backlogs with Confluence specs and email updates.
 
 ### Admin setup (three minutes)
 
-1. In Gemini Admin Console, enable **Atlassian MCP** (supports 127 Jira and Confluence actions across read and write; lock down **Organization** defaults first if scoping to a pilot group, then choose **Read only** or keep write actions gated by **`Ask`** for your Workshop User Group).
+1. In Gemini Admin Console, enable **Atlassian MCP** (supports 127 Jira and Confluence actions across read and write; lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`** first, then under **Workshop User Group** choose **Read only** or keep write actions gated by **`Ask`** and destructive delete tools set to **`Block`**).
 2. **Important:** Always use **Atlassian MCP (v2)**. Remove the deprecated Rovo connector if you previously configured it.
 3. You don't need a separate Atlassian OAuth app registration or client secret; attendees sign in directly with their own Atlassian Cloud accounts (if your organization enforces Atlassian **App Access Rules**, confirm Gemini is permitted first).
 
@@ -67,19 +67,19 @@ The following table helps facilitators choose the right 15- to 20-minute connect
    `List all open high-priority Jira issues assigned to my team (or updated in the last seven days), cross-reference them with related Confluence design docs or runbooks, and produce a Sprint Risk Table showing blocker owners, stale items over five days, and recommended next steps.`
 3. **Approval gate write test:**
    `Based on the top blocker identified in that Sprint Risk Table, draft a follow-up Jira comment requesting an updated estimated completion date and link the matching Confluence page. Wait for my approval before posting anything to Jira.`
-4. Review the **"Agent needs your permission"** card. Select **Deny** if testing safely, or **Allow once** on a sandbox issue to confirm live write-back.
+4. Review the **"Agent needs your permission"** card. Select **Not now** (or **Deny**) to test safely without writing, or select **Allow** on a sandbox issue to confirm live write-back.
 
 **Known watch-out:** If the site dropdown is disabled (grayed out) during Atlassian OAuth consent, the attendee signed in with an Atlassian account that does not belong to an active `.atlassian.net` site.
 
 
-## Add-On 3: Salesforce—executive deal inspection and account prep
+## Module 3: Salesforce deal inspection and account prep
 
 **Best for:** Sales representatives, account executives, and revenue operations teams preparing for pipeline reviews and customer quarterly business reviews (QBRs).
 
 ### Admin setup (five minutes)
 
 1. In Gemini Admin Console, enable the **Salesforce** connector (point to a **Salesforce Sandbox** instance for December non-regulated pilots, and explore the partner **Salesforce** plugin under **Plugins** where available). Confirm your Salesforce administrator pre-authorizes the Connected App and that strict **Login IP Ranges** do not block Agent Gateway's dynamic cloud IPs.
-2. Open **Manage access**, lock down **Organization** defaults if scoping to a pilot cohort, set **Access for new tools** to **`Block`** or **`Ask`**, and explicitly verify that CRM write actions are set to **`Ask`** (and destructive delete tools to **`Block`**) for your Workshop User Group rather than assuming defaults.
+2. Open **Manage access**, lock down **Organization** defaults to **`Block`** and set **Access for new tools = `Block`** on both Organization and Workshop User Group, then explicitly verify that CRM write actions are set to **`Ask`** (and destructive delete tools to **`Block`**) for your Workshop User Group rather than assuming defaults.
 
 ### End-user hands-on exercise (20 minutes)
 
@@ -92,15 +92,15 @@ The following table helps facilitators choose the right 15- to 20-minute connect
 **Checkpoint:** Gemini blends live CRM fields with recent emails and pauses at an approval card before writing to Salesforce.
 
 
-## Add-On 4: ServiceNow—incident correlation and escalation briefs
+## Module 4: ServiceNow incident correlation and briefs
 
 **Best for:** IT operations, enterprise support, and service desk teams reducing mean time to resolution.
 
 ### Admin setup (five minutes)
 
 1. In Gemini Admin Console, enable **ServiceNow** (target a **sub-production or dev instance** for December pilots).
-2. In ServiceNow **System OAuth > Application Registry**, create an **OAuth API endpoint for external clients** using the **Authorization Code** grant type and redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect` (no shared integration service account is required; confirm IP access rules do not block dynamic Google Cloud egress), then copy the resulting **Client ID**, **Client Secret**, and **Instance URL** back into the ServiceNow connector settings in Gemini Admin Console.
-3. Open **Manage access**, lock down **Organization** defaults if scoping to a pilot cohort, and select **Read only** or keep ticket write actions gated by **`Ask`** (and delete tools set to **`Block`**).
+2. In ServiceNow **System OAuth > Application Registry**, create an **OAuth API endpoint for external clients** using the **Authorization Code** grant type and redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect` (no shared integration service account is required; confirm IP access rules do not block dynamic Google Cloud egress, use short token lifetimes, and rotate or revoke pilot Client Secrets after the workshop), then copy the resulting **Client ID**, **Client Secret**, and **Instance URL** back into the ServiceNow connector settings in Gemini Admin Console.
+3. Open **Manage access**, lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`**, and select **Read only** or keep ticket write actions gated by **`Ask`** (and delete tools set to **`Block`**) for your Workshop User Group.
 
 ### End-user hands-on exercise (20 minutes)
 
@@ -111,14 +111,14 @@ The following table helps facilitators choose the right 15- to 20-minute connect
    `Draft an internal work note on the oldest open incident summarizing the recommended remediation steps from our runbook, and ask for my approval before posting.`
 
 
-## Add-On 5: Slack—cross-channel thread synthesis
+## Module 5: Slack cross-channel thread synthesis
 
 **Best for:** Organizations running active project coordination in Slack alongside Google Workspace or Microsoft 365.
 
 ### Admin setup (three minutes)
 
-1. In Gemini Admin Console, enable the **Slack** connector (approve the app in Slack **App Management** if workspace admin approval is required, and review the **Slack** partner plugin for turnkey workflows). Open **Manage access** to verify channel-posting and message-sending tools are gated by **`Ask`** (or **`Block`** for read-only pilots) and lock down **Organization** defaults if scoping to a pilot group.
-2. Note the December 2026 GA boundary: the Slack connector reads and acts on Slack channels (respecting each user's private channel and direct message visibility) from Gemini on web and mobile at GA; invoking Gemini and Team Minis directly inside Slack targets Q1 2027 (subject to change).
+1. In Gemini Admin Console, enable the **Slack** connector (approve the app in Slack **App Management** if workspace admin approval is required, and review the **Slack** partner plugin for turnkey workflows). Open **Manage access**, lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`**, and verify channel-posting and message-sending tools are gated by **`Ask`** (or **`Block`** for read-only pilots) for your Workshop User Group.
+2. Note the December 2026 GA boundary: the Slack connector reads and acts on Slack channels (respecting each user's private channel and direct message visibility) from Gemini on web and mobile at GA; invoking Gemini and shared team agents directly inside Slack targets Q1 2027 (informational target, subject to change).
 
 ### End-user hands-on exercise (15 minutes)
 
@@ -129,7 +129,7 @@ The following table helps facilitators choose the right 15- to 20-minute connect
 **Known watch-out:** Slack enforces a limit of two active OAuth tokens per user, workspace, and OAuth client; connecting the same user across a third separate Gemini instance invalidates older tokens.
 
 
-## Add-On 6: Bring-your-own Custom MCP server (Preview)—proprietary enterprise APIs
+## Module 6: Bring-your-own Custom MCP server (Preview)
 
 **Best for:** Platform architects and engineering teams proving Gemini can reach internal APIs, proprietary databases, or Google Cloud remote MCP servers without moving data out of customer control.
 
@@ -142,7 +142,7 @@ The following table helps facilitators choose the right 15- to 20-minute connect
 3. Create an OAuth 2.0 Web Application client matching your identity model:
    * **Google Workspace or Cloud Identity accounts:** Under **Google Auth Platform > Clients**, create an **Internal** OAuth 2.0 Web Application client with Authorized Redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect` (note: Google Auth Platform OAuth authenticates Google Accounts, not pure Entra ID or Okta WIF-only principals without Google accounts).
    * **Pure Microsoft Entra ID or Okta WIF shops (no Google accounts):** Use a custom MCP server hosted on Cloud Run or Google Kubernetes Engine (GKE) configured with an **Entra ID or Okta OAuth 2.0 App Registration** (redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`) that exchanges user tokens via Security Token Service (STS) and WIF—or test Google Cloud Storage remote MCP with a Cloud Identity pilot account.
-4. In Gemini Admin Console (**Library > Connectors**), select **+ Add MCP Server** and register the **Custom MCP server** (`https://storage.googleapis.com/storage/mcp`) with **Authentication: OAuth 2.0** (never register internal servers with **None**), your OAuth Client ID and Secret, **Proof Key for Code Exchange (PKCE) enabled**, **HTTP Basic header disabled**, read-only scope `https://www.googleapis.com/auth/devstorage.read_only`, Authorization URL `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`, and Token URL `https://oauth2.googleapis.com/token`. Under **Manage access**, lock down **Organization** defaults first, set **Access for new tools** to **`Block`**, and explicitly set write tools (`create_bucket`, `delete_bucket`, `write_text`) to **`Block`**, then wait 10 minutes before testing:
+4. In Gemini Admin Console (**Library > Connectors**), select **+ Add MCP Server** and register the **Custom MCP server** (`https://storage.googleapis.com/storage/mcp`) with **Authentication: OAuth 2.0** (never register internal servers with **None**), your OAuth Client ID and Secret, **Enable PKCE Support** checked, **Use HTTP Basic Authentication** unchecked, read-only scope `https://www.googleapis.com/auth/devstorage.read_only`, Authorization URL `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`, and Token URL `https://oauth2.googleapis.com/token`. Under **Skills (Optional)**, admins can attach up to five reviewed `.zip` Skills (up to 500 KiB each) telling Gemini how to shape arguments for the connector (apply IT prompt and code review before attaching connector-wide Skills). Under **Manage access**, lock down **Organization** defaults first, set **Access for new tools** to **`Block`**, and explicitly set write tools (`create_bucket`, `delete_bucket`, `write_text`) to **`Block`**, then wait 10 minutes before testing:
 
 ![Gemini Admin Console Add MCP server modal showing Name, Server URL, None and OAuth 2.0 authentication options, and optional Skill archive upload](images/11_gac_add_mcp_server.png)
 
@@ -179,9 +179,9 @@ Technical teams that standardize high-stakes financial, inventory, or compliance
 
 The following architectural controls separate untrusted code execution from enterprise credentials and high-consequence actions:
 
-* **Ephemeral, zero-credential gVisor-sandboxed environment:** Every task executes inside a disposable gVisor-isolated sandbox that holds zero user OAuth tokens, API keys, or service-account secrets.
+* **Ephemeral, zero-credential gVisor-sandboxed environment:** Every task executes inside a disposable gVisor isolated security container that holds zero user OAuth tokens, API keys, or service-account secrets.
 * **Cryptographic agent identity and policy-enforced gateway:** Each agent receives a unique Secure Production Identity Framework for Everyone (SPIFFE) workload identity, and all external tool calls route through **Agent Gateway**, which injects user-scoped credentials only after checking administrator allowlists and **Model Armor** prompt-injection screening. Disabled connectors are blocked by default; for enabled third-party connectors, administrators must explicitly switch **Organization** defaults, **Access for new tools**, and sensitive write tools from `Allow` to `Ask` or `Block`.
-* **Gateway-enforced versus prompt-level approval controls:** When a connector write tool is set to **`Ask`** in Gemini Admin Console, the approval card executes outside the untrusted sandbox so generated code cannot trigger, forge, or bypass a human **`Deny`** or **`Allow once`** decision. Review three approval-control distinctions during security assessments:
+* **Gateway-enforced versus prompt-level approval controls:** When a connector write tool is set to **`Ask`** in Gemini Admin Console, the approval card executes outside the untrusted sandbox so generated code cannot trigger, forge, or bypass a human approval decision. Review three approval-control distinctions during security assessments:
   1. Users can select sticky **`Always allow`** on an **`Ask`** prompt (bypassing future prompts for that tool); therefore, always set truly irreversible or privileged tools (such as Entra directory writes, `Outlook Send Mail`, `Delete`, `Cancel Job`, and `delete_bucket`) to **`Block`**.
-  2. **`Allow if safe`** (Auto Guardian) executes actions classified as low-risk automatically without pausing.
-  3. A Skill's Phase 2 chat pause is prompt-guided unless backed by a connector-level **`Ask`** policy in Gemini Admin Console. Cloud Audit Logs record governed tool calls with caller, agent, and owner attribution in the GHP (confirm GHP SIEM audit-log export setup with your Google onboarding engineer).
+  2. **`Allow if safe`** executes actions classified as low-risk automatically without pausing.
+  3. A Skill's Phase 2 chat pause is prompt-guided unless backed by a connector-level **`Ask`** policy in Gemini Admin Console. Cloud Audit Logs record governed tool calls with caller, agent, and owner attribution in the GHP (confirm GHP Security Information and Event Management [SIEM] audit-log export setup with your Google onboarding engineer).

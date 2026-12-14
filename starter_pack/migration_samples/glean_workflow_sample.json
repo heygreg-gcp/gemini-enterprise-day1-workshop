@@ -1,78 +1,98 @@
 {
-  "_comment": "Synthetic workshop data: for training use only — sample Glean Workflow Mode JSON export",
-  "schemaVersion": "1.0",
-  "agentId": "cymbal-escalation-triage-wf-002",
-  "name": "Customer Escalation SLA Triage",
+  "notice": "Synthetic workshop data for training use only\u2014simplified illustrative Glean Workflow mode export.",
+  "agentName": "Customer Escalation SLA Triage",
   "mode": "WORKFLOW",
-  "description": "Triages Priority 1 and Priority 2 customer escalations against the Escalation SLA Policy, calculates SLA breach risk, and drafts an escalation brief for leadership review.",
-  "triggers": [
-    {
-      "type": "INPUT_FORM",
-      "fields": [
-        {
-          "key": "account_name",
-          "label": "Account Name",
-          "placeholder": "[[account_name]]",
-          "required": true
-        },
-        {
-          "key": "severity_level",
-          "label": "Severity Level (Priority 1, Priority 2, or Priority 3)",
-          "placeholder": "[[severity_level]]",
-          "required": true
-        },
-        {
-          "key": "hours_open",
-          "label": "Hours Since Reported",
-          "placeholder": "[[hours_open]]",
-          "required": true
-        }
-      ],
-      "scheduling": {
-        "enabled": true,
-        "recommendedCron": "0 8 * * MON",
-        "timezone": "America/New_York",
-        "note": "Optional weekly Monday 8 AM open-escalation rollup"
+  "description": "Evaluates open customer escalations against the Cymbal Retail Customer Escalation and Service Level Agreement (SLA) Policy, flags accounts exceeding 75% of their Target Resolution window, and stages an unsent escalation draft.",
+  "allowScheduledRuns": true,
+  "schedulingNote": "Users configure personal run cadences (for example, Mondays at 8:00 AM) in Glean Agent Library.",
+  "trigger": {
+    "type": "INPUT_FORM",
+    "fields": [
+      {
+        "id": "account_name",
+        "label": "Customer Account Name",
+        "type": "TEXT",
+        "required": true
+      },
+      {
+        "id": "severity_level",
+        "label": "Severity Tier (Priority 1, Priority 2, Priority 3)",
+        "type": "SELECT",
+        "options": [
+          "Priority 1",
+          "Priority 2",
+          "Priority 3"
+        ],
+        "required": true
+      },
+      {
+        "id": "hours_open",
+        "label": "Business Hours Since Reported",
+        "type": "NUMBER",
+        "required": true
       }
-    }
-  ],
+    ]
+  },
   "steps": [
     {
       "id": "step_1_policy_lookup",
-      "type": "GLEAN_SEARCH",
-      "description": "Locate the Customer Escalation SLA Policy document and extract exact response and resolution windows for [[severity_level]].",
-      "inputs": {
-        "query": "Customer Escalation SLA Policy [[severity_level]]"
-      }
+      "type": "TOOL",
+      "tool": "company_search",
+      "datasources": [
+        "gdrive",
+        "sharepoint",
+        "collection:Customer Playbooks"
+      ],
+      "prompt": "Find the Customer Escalation and SLA Policy (`customer_escalation_sla_policy.pdf` or `customer_escalation_sla_policy.md`) and extract the Initial Response window, Target Resolution window (Priority 1 = 4 hours; Priority 2 = 1 business day / 8 business hours; Priority 3 = 3 business days / 24 business hours), escalation owner, and draft-first guardrail for [[severity_level]]. Note: Glean export strips embedded runbook links ([STRIPPED_RUNBOOK_URL]\u2014restore approved Drive or SharePoint link during migration)."
     },
     {
       "id": "step_2_account_context",
-      "type": "GLEAN_SEARCH",
-      "description": "Gather recent emails, chat threads, and open tickets for [[account_name]] over the past seven days.",
-      "inputs": {
-        "query": "[[account_name]] escalation blocker status"
-      }
+      "type": "TOOL",
+      "tool": "company_search",
+      "datasources": [
+        "gmail",
+        "outlook",
+        "jira",
+        "servicenow"
+      ],
+      "prompt": "Gather the latest open support tickets, customer emails, and Q4 operational priorities for [[account_name]]. If no live connector is available, use the pasted workshop notes."
     },
     {
       "id": "step_3_sla_branch",
       "type": "CONDITIONAL_BRANCH",
-      "description": "Compute exact elapsed hours ([[hours_open]]) versus the SLA window from step_1_policy_lookup.",
+      "condition": "Compare [[hours_open]] against the Target Resolution window from [[step_1_policy_lookup.output]] using exact decimal math: elapsed_pct = (hours_open / target_resolution_hours) * 100.",
       "branches": [
         {
-          "condition": "Priority 1 OR elapsed hours >= 75% of SLA window",
-          "action": "Flag as BREACH RISK in bold, assign executive sponsor review, and draft an urgent escalation summary."
+          "name": "escalation_required",
+          "rule": "[[severity_level]] == 'Priority 1' OR elapsed_pct >= 75.0",
+          "instruction": "Mark status as **ESCALATION REQUIRED** in bold, cite exact elapsed percentage to two decimal places, list the escalation owner from [[step_1_policy_lookup.output]], and proceed to step_4_draft_outreach and step_5_paging_webhook.",
+          "nextSteps": [
+            "step_4_draft_outreach",
+            "step_5_paging_webhook"
+          ]
         },
         {
-          "condition": "Within normal SLA threshold",
-          "action": "Produce a standard status summary table with next check-in time."
+          "name": "within_sla",
+          "rule": "elapsed_pct < 75.0 AND [[severity_level]] != 'Priority 1'",
+          "instruction": "Mark status as Within normal SLA threshold, cite exact elapsed percentage to two decimal places, summarize current ticket state, and skip steps 4 and 5.",
+          "nextSteps": []
         }
       ]
     },
     {
       "id": "step_4_draft_outreach",
       "type": "ACTION",
-      "tool": "email_create_draft",
-      "description": "Prepare an unsent escalation summary draft addressed to escalation-desk@example.com with the SLA table, root cause, and owner. Do not send automatically."
+      "runsOnlyOnBranch": "escalation_required",
+      "tool": "email_draft_create",
+      "prompt": "Create an unsent escalation email draft to [REDACTED_RECIPIENT_EMAIL] (restore escalation-desk@example.com or your escalation owner during migration) summarizing [[account_name]], [[severity_level]], [[hours_open]], exact elapsed percentage, and next actions. Never send automatically."
+    },
+    {
+      "id": "step_5_paging_webhook",
+      "type": "OPENAPI_CUSTOM_ACTION",
+      "runsOnlyOnBranch": "escalation_required",
+      "tool": "proprietary_incident_paging_webhook",
+      "authMode": "OAUTH_ADMIN",
+      "note": "Wave 3 redesign candidate: proprietary OpenAPI action using shared admin credentials to trigger an on-call paging webhook. Flag in the Admin follow-up required table rather than invoking directly."
     }
   ]
 }

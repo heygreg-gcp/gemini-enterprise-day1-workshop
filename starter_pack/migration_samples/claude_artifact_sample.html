@@ -1,0 +1,18 @@
+<!-- Synthetic workshop data: for training use only (Sample Claude HTML Artifact) -->
+<div id="app">
+  <h2>Q4 Regional Variance Calculator (Synthetic)</h2>
+  <label>Target ($): <input id="tgt" type="number" value="380000"></label>
+  <label>Actual ($): <input id="act" type="number" value="312000"></label>
+  <button onclick="calc()">Calculate Variance</button>
+  <p id="out"></p>
+</div>
+<script>
+function calc() {
+  const t = Number(document.getElementById('tgt').value);
+  const a = Number(document.getElementById('act').value);
+  const diff = a - t;
+  const pct = t ? (diff / t) * 100 : 0;
+  document.getElementById('out').innerText = `Variance: $${diff.toFixed(2)} (${pct.toFixed(2)}%)`;
+}
+calc();
+</script>

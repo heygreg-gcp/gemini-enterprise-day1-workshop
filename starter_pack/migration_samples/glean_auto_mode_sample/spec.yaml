@@ -1,25 +1,30 @@
-# Synthetic workshop data: for training use only
-id: cymbal-qbr-prep-auto-001
+# Synthetic workshop sample (simplified illustrative Glean Auto mode schema)
+id: synthetic-qbr-account-briefing-001
 name: QBR Account Briefing Builder
 mode: AUTO
 description: >-
-  Prepares an executive Quarterly Business Review (QBR) briefing packet for a
-  specified customer account by synthesizing recent emails, meeting notes,
-  quarterly operational priorities, and open support escalations.
+  Synthesizes quarterly account priorities, recent customer emails, open support
+  escalations, and leadership meeting notes into a board-ready Quarterly Business
+  Review (QBR) briefing packet and an unsent manager summary draft.
 triggers:
-  - type: CHAT_MESSAGE
-    conversation_starters:
-      - "Prepare a QBR briefing for [[account_name]] covering [[quarter]]"
-    placeholders:
+  - type: INPUT_FORM
+    fields:
       - name: account_name
+        label: Account Name
         required: true
-        description: Target customer or region name
       - name: quarter
+        label: Target Quarter
         required: false
-        default: "Q4"
-        description: Reporting quarter
+        default: Q4
+datasources:
+  - app: gdrive
+  - app: onedrive
+  - app: gmail
+  - app: outlook
+  - app: jira
+  - collection: "Customer Playbooks"
 tools:
-  - glean_enterprise_search
-  - glean_read_document
+  - company_search
+  - read_document
+  - document_create
   - email_draft_create
-instructions_file: instructions.md

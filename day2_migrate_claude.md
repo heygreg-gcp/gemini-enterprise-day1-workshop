@@ -1,157 +1,180 @@
 # Day 2B: Migrate from Claude to Gemini
 
 **Audience:** Existing Claude users, business power users, and technical leads moving everyday work into Gemini Enterprise  
-**Duration:** 30 to 45 minutes (individual quick migration takes 10 to 15 minutes)  
-**Prerequisite:** Completed Day 1 sign-in with **Customize > Memory > Control** turned **On** (if you do not have a live Claude account during the workshop, use `starter_pack/migration_samples/claude_exported_memories_sample.md`)
+**Duration:** 25 to 40 minutes (core migration takes 20 to 25 minutes; optional artifacts and schedules add 10 minutes)  
+**Prerequisite:** Completed Day 1 sign-in with **Customize > Memory > Control** turned **On** and IT-enabled Skills under **Configurations > General > Skills** (practicing without a live Claude account? Use the synthetic samples in `starter_pack/migration_samples/`)  
+**Last updated:** December 14, 2026
 
-Teams moving from Claude do not have to abandon their tailored instructions, projects, custom skills, or interactive artifacts—and they do not lose access to Claude models. When your administrator enables third-party models in Gemini Admin Console, **Claude Opus 5.5** and **Claude Sonnet 5.5** run on Google Cloud directly inside Gemini's model selector alongside **Gemini 4**, so you keep your preferred model reasoning while gaining live Google Workspace or Microsoft 365 connectors, cloud Scheduled Tasks, and centralized governance.
+Teams moving from Claude do not have to rebuild their instructions, projects, custom skills, or interactive artifacts. Exporting changes nothing in Claude, so your existing chats, projects, and settings remain intact as a reference until you pause duplicate schedules.
 
-**Note:** Nothing in Claude is altered during export. Your existing Claude chats, projects, and settings remain intact as a reference until you intentionally pause duplicate schedules.
+**Note (pilot scope and no coding required):** December 2026 general availability (GA) runs on Global data residency for non-regulated workloads; schedule regulated or regional-residency migrations for Q1 2027 (targets are subject to change and are not purchasing commitments). You do not need coding skills for this lab—Gemini writes the structured formatting labels for you. On Windows, right-click `.md` or `.html` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to view and copy text cleanly.
+
+> **Third-party model governance and billing (Claude on Google Cloud):** Third-party models are **default off** across all tenants—regardless of release channel—and stay off until an administrator enables them under **Gemini Admin Console > Configurations > General > Third-party and partner models**. Usage of **Claude Opus 5.5** and **Claude Sonnet 5.5** is excluded from pooled Gemini Enterprise subscription seat quota. Subscription customers must turn on **Pay-as-you-go Usage Above Quota** on the **Usage & spend** page (and set a **Project monthly spend limit** first); usage is billed separately at published third-party pricing. Third-party models carry distinct partner terms, service-level agreement (SLA) scopes, and compliance or residency boundaries compared to Gemini 4—obtain InfoSec, Privacy, Legal, and Procurement approval before enabling them.
+
+![Gemini Admin Console Third-party and partner models settings](images/24_gac_configurations_3p_models.png)
 
 ## Map Claude features to Gemini
 
-Both Claude and Gemini support the open Agent Skills specification (`agentskills.io`) using `SKILL.md` YAML frontmatter and Markdown instructions, which makes moving custom workflows fast and reliable. Use the following table to place each Claude asset in the right Gemini layer rather than dumping everything into Memory:
+Both Claude and Gemini support the open Agent Skills specification (`agentskills.io`), which uses a short label block at the top of `SKILL.md` (YAML frontmatter) followed by plain Markdown instructions. Use the following table to place each Claude asset in the right Gemini layer rather than dumping everything into Memory:
 
 | What you have in Claude | Where it goes in Gemini | Best-practice migration method |
 | :--- | :--- | :--- |
-| **Memories and personal preferences** (role, tone, formatting rules) | **Customize > Memory** | Export concise rules into `exported-memories.md`, scrub secrets, and import via prompt |
-| **Claude Projects** (standing instructions, files, project decisions) | **Projects** | Export `project-export.md`, create a Gemini Project, attach files, and apply instructions |
-| **Custom Skills** (`SKILL.md` bundles created by you or your team) | **Customize > Skills** | Package each custom skill as `<skill-name>.zip` (skip built-in doc skills) and upload via **+ Add skill > Upload** |
-| **Claude Artifacts** (interactive dashboards, calculators, diagrams) | **Canvas** live preview or `.html`, `.docx`, `.pptx` files | Export self-contained HTML or source file and prompt Gemini to recreate and wire to live connectors |
-| **Scheduled Tasks** (recurring prompts) | **Scheduled** (cloud execution) | Copy prompt and cadence, pause in Claude first, and recreate in Gemini **Scheduled** |
-| **Custom Connectors and MCP servers** | Gemini Admin Console **Library > Connectors** | IT admin enables the built-in connector or registers the remote server via **+ Add MCP Server** (OAuth 2.0 plus Proof Key for Code Exchange [PKCE]) |
-| **Preferred Claude model reasoning** | Model selector (**Auto** menu) | Switch between **Auto**, **Gemini 4**, and opt-in **Claude Opus 5.5** or **Claude Sonnet 5.5** per task without reconnecting tools |
+| **Memories and personal preferences** (role, tone, formatting rules) | **Customize > Memory** | Export durable rules into `exported-memories.md`, scrub secrets, and import via **Customize > Memory > Import with Gemini** |
+| **Claude Projects** (standing instructions, files, key decisions) | **Projects** | Copy Project instructions or export `project-export.md`, create a Gemini Project, attach or connect reference files, and update connector names |
+| **Custom skills** (`SKILL.md` bundles created by you or your team) | **Customize > Skills** | Inspect `SKILL.md` and helper scripts, package each custom skill as `<skill-name>.zip` (skip built-in doc skills), and select **+ Add skill > Upload** |
+| **Claude Artifacts** (interactive dashboards, calculators, diagrams) | **Canvas** live preview or editable Office and Workspace files | Export self-contained HTML or raw source and prompt Gemini to rebuild and connect to live tools |
+| **Scheduled Tasks** (Claude Desktop Cowork or Claude Code Routines) | **Scheduled** (cloud execution) | Copy prompt and cadence, **pause** in Claude first (do not delete yet), and verify one live preview in Gemini **Scheduled** |
+| **Custom Connectors and Model Context Protocol (MCP) servers** | Gemini Admin Console **Library > Connectors** | IT admin registers remote HTTPS connectors via **+ Add MCP Server** (OAuth 2.0 plus Proof Key for Code Exchange [PKCE]); local `stdio` servers map to built-in connectors or hosted remote MCP |
+| **Opt-in Claude reasoning** | Model selector (**Auto** menu) | When enabled by IT, switch between **Auto**, **Gemini 4**, and opt-in **Claude Opus 5.5** or **Claude Sonnet 5.5**—then switch back to **Auto** afterward |
 
-## Apply four migration best practices before exporting
+## Apply four migration guardrails before exporting
 
-Apply these practices before copying content out of Claude to keep your Gemini workspace fast, clean, and secure:
+Apply these practices before moving content out of Claude to keep your Gemini workspace fast, compliant, and clean:
 
-1. **Keep Memory lean and separate procedures into Skills:** Keep personal **Memory** short (identity, role, formatting, and standing preferences). Move multi-step workflows and long checklists out of `CLAUDE.md` or Memory into dedicated **Skills**, which load dynamically only when triggered (progressive disclosure).
-2. **Skip Claude's built-in document skills:** Do not export Claude's default `docx`, `pptx`, `xlsx`, or `pdf` skills. Gemini generates editable Google Workspace files, Word `.docx`, Excel `.xlsx`, PowerPoint `.pptx`, PDFs, and interactive HTML Canvas dashboards out of the box.
-3. **Scrub credentials and stale IDs before importing:** Inspect exported Markdown and `.zip` files before uploading to Gemini. Remove API keys, OAuth tokens, passwords, internal secrets, and hardcoded Claude connector IDs.
-4. **Use Account Data Export only for bulk archival recovery:** For active day-to-day items, the copy-paste prompts below take five to 10 minutes and produce clean Markdown. If you have 10 or more archived Claude Projects to audit offline, use Claude **Settings > Privacy > Export Data** to download your `.zip` archive (`projects.json` and `conversations.json`), extract only active rules, and never import raw historical chat transcripts into Gemini Memory.
+1. **Keep Memory lean and move procedures to Skills:** Store only concise identity, role, and formatting preferences in **Memory**. Move long checklists and multi-step workflows out of Memory or `CLAUDE.md` into **Skills**, which load only when relevant.
+2. **Skip Claude's built-in document skills:** Do not export Claude's default `docx`, `pptx`, `xlsx`, or `pdf` skills. Gemini creates Google Workspace files, Word `.docx`, Excel `.xlsx`, PowerPoint `.pptx`, PDFs, and interactive HTML Canvas dashboards out of the box.
+3. **Scrub secrets first and follow corporate data loss prevention (DLP) policies:** Inspect every exported file and `.zip` archive (including any embedded `scripts/`) on an encrypted, IT-managed corporate device before pasting or uploading to Gemini. Secrets typed into a prompt still enter task transcripts and logs, so remove API keys, OAuth tokens, passwords, private URLs, and regulated data beforehand. Never store exports on personal devices or consumer cloud storage, delete local staging files after migration, and **never bypass corporate DLP controls** for confidential data. If your browser restricts local file uploads by policy, ask IT to allowlist your managed Gemini tenant URL, stage approved files in an IT-sanctioned Drive or SharePoint folder, or obtain InfoSec sign-off before pasting non-confidential or synthetic `starter_pack/` text.
+4. **Use bulk account data export only for offline archival audits:** For active items, Steps 1 and 2 take 10 minutes and produce clean Markdown. For large offline audits (10 or more archived projects):
+   * **Individual Claude accounts:** Use **Settings > Privacy > Export data** (delivers an emailed link that expires in 24 hours; includes `memories.json`, `projects.json`, and `conversations.json`, but excludes uploaded binary PDFs, spreadsheets, and Office files).
+   * **Claude Enterprise accounts:** End users cannot self-serve bulk exports. A **Primary Owner** or Privacy administrator runs **Organization settings > Data and privacy > Export Data** (or the Enterprise Compliance API) with IT approval. Never upload raw `conversations.json` transcripts into Gemini Memory, and securely delete the local archive immediately after extracting active rules.
 
 ## Before you begin (two minutes)
 
 Complete these three checks before starting Step 1:
 
-1. Sign in to Claude (web or desktop) and Gemini on web using your company `/cid/` or Workforce Identity Federation (WIF) sign-in link in a clean work browser profile.
+1. Sign in to Claude (web or desktop) if you are migrating a live account—skip Claude sign-in if you are using `starter_pack/migration_samples/`. In a clean work browser profile, sign in to Gemini on the web using your company sign-in URL (`/cid/` or Workforce Identity Federation [WIF]).
 2. Send a quick `Hello` in a **New** Gemini task and wait a few seconds for a reply so your personal cloud workspace initializes.
-3. Open **Customize > Memory > Control** in Gemini and verify **Memory** is toggled **On**.
+3. Open **Customize > Memory > Control** in the left navigation menu and confirm **Memory** is toggled **On** (if grayed out, notify your facilitator or IT administrator).
 
 ## Step 1: Migrate Memories and preferences (five minutes)
 
-Export your standing personal preferences from Claude, review them for accuracy, and load them into Gemini Memory:
+Export standing personal preferences from Claude, inspect and scrub them, and import them using Gemini's built-in **Import with Gemini** flow:
 
-1. **Export from Claude:** Open a **New chat** in Claude (outside any Project) and send:
+1. **Export from Claude:** Claude separates standing preferences (**Settings > General > Instructions for Claude**) from dynamic memory (**Settings > Memory**), and keeps Project Memory isolated per Project (handled in Step 2). You can copy those boxes directly, or open a **New chat** in Claude outside any Project and send:
 
 ```markdown
-Export all of my stored memories, profile preferences, and standing instructions verbatim so I can move them to another AI assistant. Organize into five sections:
+Export all of my stored memories, profile preferences, and standing instructions verbatim so I can move them to another AI assistant. Flag any API keys, tokens, or passwords so I can delete them. Organize into five sections:
 1. Instructions (tone, format, "always do" and "never do" rules)
 2. Identity (name, location, languages, working hours)
 3. Career (role, team, company, core responsibilities)
-4. Projects (one concise line per active project with goal, status, and key decisions)
+4. Projects (one concise line per active project with goal and key decisions)
 5. Preferences (working style and daily productivity tools)
 
-Output everything in a single Markdown code block (and save as exported-memories.md if file creation is enabled). Confirm if the list is complete.
+Output everything in a single Markdown code block (use four backticks if any rule contains triple backticks, and save as exported-memories.md if file creation is enabled).
 ```
 
-2. **Review and sanitize:** Copy the output (or download `exported-memories.md`) and delete outdated project notes, multi-step procedures that belong in Skills, and any passwords, tokens, or secrets. *(Practicing without Claude? Open `starter_pack/migration_samples/claude_exported_memories_sample.md` instead.)*
-3. **Import into Gemini:** Select **New** in Gemini, attach `exported-memories.md` with the **+** button—or paste the text directly into the prompt if corporate browser data loss prevention (DLP) blocks local uploads—and send:
+2. **Review and scrub before importing:** Copy the output (or open `starter_pack/migration_samples/claude_exported_memories_sample.md` if practicing without Claude). Delete every `[SCRUB DRILL]` item—any decoy credential, outdated 2024 project note, and misplaced multi-step checklist that belongs in a Skill—before pasting or uploading.
+3. **Import using Gemini's built-in Memory importer:** In Gemini, open **Customize > Memory** and select **Import with Gemini** (top right). Gemini opens a pre-filled migration prompt with an **Attach your exported memories (.md, .txt)** button that explicitly avoids storing secrets and asks before changing existing memory:
+   * Select **Attach your exported memories (.md, .txt)** and attach your scrubbed `exported-memories.md` file (or, if practicing with IT-approved synthetic text where local uploads are restricted, paste the scrubbed text directly below Gemini's pre-filled prompt).
+   * Send the prompt, review Gemini's proposed memory list, and confirm any conflict questions.
+   * **Cloud storage option:** You can also place the scrubbed file in an IT-approved Google Drive or OneDrive folder (when connected) and ask Gemini to read it from there.
+4. **Verify immediately:** Open **Customize > Memory > Memory logs** right away to confirm your durable rules appear cleanly with zero secrets.
+   * **Note:** If you practiced with `claude_exported_memories_sample.md` (`Jordan Taylor` and `Cymbal Retail`) on your real corporate Gemini account, remember to delete those synthetic entries from **Memory logs** during Step 6 cleanup (never select **Reset**).
+
+## Step 2: Migrate Claude Projects (five minutes)
+
+Repeat these steps for each active Claude Project you want to move into Gemini:
+
+1. **Export Project instructions and files:**
+   * **Practicing without Claude?** Open `starter_pack/migration_samples/claude_project_export_sample.md` and proceed directly to sub-step 3.
+   * **From a live Claude Project:** Copy your **Project Instructions** directly from the Project panel for 100% accuracy. To capture standing decisions from recent threads, run the following prompt inside your most recent active Project chat (or a new chat if Project Memory is on; note that Claude Projects has no native binary file Download button and large Projects in retrieval mode may omit files from lists, so gather original PDFs and spreadsheets from Drive, SharePoint, or Git):
 
 ```markdown
-Please review the attached or pasted notes exported from my previous AI assistant and save durable role context, formatting rules, and standing preferences to my memory. Skip transient chat trivia, and never store passwords, API keys, or secrets. After saving, list every rule you stored and ask before overwriting any existing memory that conflicts.
-```
-
-**Cloud storage tip:** You can also save `exported-memories.md` in Google Drive or OneDrive (when connected) and ask Gemini: `Read exported-memories.md from my Google Drive (or OneDrive) and save my durable role context and formatting preferences to memory.`
-
-## Step 2: Migrate Claude Projects into Gemini Projects (five minutes)
-
-Repeat these steps for each active Claude Project you want to continue in Gemini:
-
-1. **Export from Claude:** Open your Claude Project, start a **New chat** inside that Project, and send:
-
-```markdown
-Export this Project so I can recreate it in Gemini. Include:
+Summarize this Project so I can recreate it in Gemini. Include:
 1. Project name and short description
-2. All Project custom instructions verbatim
-3. Key decisions, standing constraints, and current status from our recent chats
-4. A list of uploaded Project files and what each file is used for
+2. Standing constraints, key decisions, and current goals
+3. A list of reference documents we rely on and what each file is used for
 
-Output everything in a single Markdown code block (and save as project-export.md if file creation is enabled).
+Output everything in a single Markdown code block (save as project-export.md if file creation is enabled).
 ```
 
-2. Save `project-export.md` along with the active reference documents, spreadsheets, or PDFs stored in that Claude Project (exclude encrypted files or obsolete drafts).
-3. **Recreate in Gemini:** Select **Projects > + New project** in Gemini, enter the matching project name and description, and select **Create**.
-4. Inside your new Gemini Project, add `project-export.md` and your reference files using **Add files** (from your computer or Google Drive; if browser DLP blocks local uploads on Microsoft 365, choose **Add text** and paste the key instructions from `project-export.md`), then start a task inside the Project and send:
+2. **Scrub before uploading:** Inspect `project-export.md` and every reference document to remove credentials, personal data, or regulated records before moving them into a Global pilot Project.
+3. **Create the Gemini Project:** In Gemini's left sidebar, select **Projects > +** (**New project**), enter the matching name and description, and select **Create project**.
+4. **Add instructions and reference files:**
+   * **Google Workspace:** Select **Add files** to attach `project-export.md` and reference docs from Google Drive or your computer.
+   * **Microsoft 365 (or restricted local uploads):** Select **Add text** and paste the scrubbed instructions from `project-export.md`. Store active PDFs and spreadsheets in an approved OneDrive or SharePoint folder so Gemini reads them live via your connected Microsoft 365 connector.
+5. **Re-map stale connector names:** Start a task inside the new Gemini Project and send:
 
 ```markdown
-I am migrating this Project from Claude. Read project-export.md and the attached Project reference files, summarize the project goal, standing instructions, and loaded files, and flag any outdated connector names that should map to my connected Google Workspace or Microsoft 365 tools.
+I am migrating this Project from Claude. Review my Project instructions and reference files (or connected OneDrive or Google Drive files), summarize the goal and standing rules, and flag any outdated Claude connector wording so I can update the Project instructions cleanly.
 ```
 
-## Step 3: Migrate Custom Skills (five to 10 minutes)
+Update any outdated phrases (such as "Claude Google Drive integration") directly in your saved Project instructions so future tasks use your live Workspace or Microsoft 365 connectors.
 
-Custom Skills built for Claude follow the open `SKILL.md` format (YAML frontmatter with lowercase kebab-case `name` up to 64 characters and imperative `description` up to 1,024 characters) and move cleanly into Gemini:
+## Step 3: Migrate custom skills (5 to 10 minutes)
 
-1. **Package custom skills in Claude:** Start a **New chat** in Claude and send:
+Custom skills follow `agentskills.io` naming rules: lowercase letters, digits, and single hyphens only (`kebab-case`, up to 64 characters, no leading, trailing, or double hyphens `--`), plus a non-empty `description` up to 1,024 characters stating when to use—and when not to use—the skill.
+
+1. **Export custom skills from Claude:**
+   * **Practicing without Claude?** Use `starter_pack/migration_samples/claude_custom_skill_sample.zip` (or view the plain-text `starter_pack/migration_samples/claude_custom_skill_sample/SKILL.md` for manual creation) and skip to sub-step 2.
+   * **From a live Claude account:** Packaging `.zip` downloads in chat requires **Code execution and file creation** turned **On** in Claude (**Settings > Capabilities** for individuals, or **Organization settings > Plugins & skills > Policy** for Enterprise). If disabled, copy your local skill folders directly from `~/.claude/skills/` or `.claude/skills/` and zip the folder contents (excluding macOS `.DS_Store` and `__MACOSX`). Otherwise, open a **New chat** in Claude and send:
 
 ```markdown
-Check my installed skills and list every custom skill created by me or my team (skip built-in document skills such as docx, pptx, xlsx, and pdf).
+List every custom skill created by me or my team (skip built-in document skills such as docx, pptx, xlsx, and pdf).
 
 For each custom skill:
-1. Read its SKILL.md instructions and any helper files (scripts, references, or templates).
-2. Verify SKILL.md starts with valid YAML frontmatter containing a lowercase kebab-case `name` (matching the folder name) and an imperative `description` stating when to use (and when not to use) the skill.
-3. Package each custom skill into a downloadable .zip archive named <skill-name>.zip with SKILL.md at the top level (no nested double folders and no plaintext API keys).
-4. List each .zip file created so I can download it.
+1. Read its SKILL.md and helper files (scripts, references, templates).
+2. Verify valid YAML frontmatter: lowercase kebab-case `name` (64 chars max, no leading, trailing, or double hyphens) and imperative `description` (1,024 chars max, including when not to use). Strip Claude-only frontmatter fields (`allowed-tools`, `context`, `hooks`, `model`, `agent`) and hardcoded `/mnt/skills/` paths.
+3. Flag any plaintext credentials or private URLs so I can remove them.
+4. Package each custom skill into `<skill-name>.zip` with `SKILL.md` at the archive root (no nested double folder, no `.DS_Store` or `__MACOSX`).
 ```
 
-2. Download each `<skill-name>.zip` file without unzipping it.
-3. **Upload into Gemini:** Open **Customize > Skills**, select **+ Add skill > Upload**, choose `<skill-name>.zip`, and select **Upload**. Wait roughly 15 seconds for Gemini's automated safety scan to finish.
-   * **Corporate DLP fallback:** If browser policy blocks `.zip` uploads, select **+ Add skill > Create manually**, enter the kebab-case **Name**, **Description**, and Markdown **Instructions**, attach any helper script text, and select **Save**.
-4. Open the uploaded skill card under **Customize > Skills > Installed** (or **Discover > Created by you**) to verify its **Files** tab, confirm its status shows **Active** (select **Activate** if inactive), and update any Claude-specific connector wording (for example, swapping "Claude Google Drive integration" to your connected Workspace or Microsoft 365 connector).
-5. **Share with teammates:** As of December 2026 GA, Skills share user-to-user via **More options (`...`) > Download** and **+ Add skill > Upload** (store approved `.zip` bundles in a shared Drive, SharePoint, or Git catalog). For repeatable numeric or compliance workflows, keep deterministic Python helper scripts inside `scripts/` and test with explicit human approval gates.
+2. **Inspect archive contents before uploading:** Review `SKILL.md` and every file inside `scripts/` to confirm zero secrets, valid frontmatter, and safe instructions. Re-zip if you edited any file so you upload a clean `.zip` archive with `SKILL.md` at the root.
+3. **Install into Gemini:** Open **Customize > Skills** and choose one IT-approved method:
+   * **Upload `.zip`:** Select **+ Add skill > Upload**, choose `<skill-name>.zip`, and select **Upload**. Wait **15 to 30 seconds** for Gemini's automated safety scan and save to finish before leaving the page.
+   * **Manual creation (when local `.zip` uploads are restricted or editing plain text):** Select **+ Add skill > Create manually**, enter **Name**, **Description**, and Markdown **Instructions** (paste only the Markdown body—omit the `---` YAML header block), use **Add files** if permitted for helper scripts, and select **Create**.
+   * **Troubleshooting tip:** If the automated safety scan rejects a `.zip`, verify `SKILL.md` sits at the root (not nested two folders deep), check YAML frontmatter syntax, and remove unsupported binaries or obfuscated code.
+4. **Verify and activate:** Open the skill card under **Customize > Skills > Discover > Created by you** (or **Installed**), inspect its **Files** tab, confirm it shows a checkmark (**Active**—select **Activate** if marked **Inactive**), and select **Use now** (or type `/<skill-name>` in a **New** task) to verify it runs cleanly.
+5. **Share and govern team Skills:** Share approved Skills user-to-user via **More options (`...`) > Download** and **+ Add skill > Upload** (or share plain-text `SKILL.md` files in an IT-managed, read-only Drive, SharePoint, or Git **Skills Catalog**). Because user-uploaded copies are independent, updating a team Skill requires owners to run **More options (`...`) > Replace skill** (and admins can audit, disable, or delete copies in **Gemini Admin Console > Library > Skills**). Gemini's automated scan checks archive safety and malware, while customer IT still owns code review of custom `scripts/` and never allows untrusted external `.zip` uploads.
 
 ## Step 4: Migrate Claude Artifacts (optional, five minutes)
 
-Claude Artifacts (interactive dashboards, calculators, reports, and diagrams) become interactive **Canvas** previews or downloadable `.html`, `.docx`, and `.pptx` files in Gemini:
+Interactive Claude Artifacts become live **Canvas** web apps or editable Office and Workspace documents in Gemini:
 
-1. **Export from Claude:** Open the Artifact and select **Download** or **Export**. For interactive React or Mermaid Artifacts, prompt inside that chat:
-
-```markdown
-Export this artifact as a single self-contained HTML file with all CSS styles, JavaScript, and inline SVGs bundled so it runs standalone outside Claude.
-```
-
-2. **Recreate in Gemini:** Open a **New** task (or your migrated Project), attach the exported file with **+** (or paste the HTML), and send:
+1. **Export or open your Artifact source:**
+   * **Practicing without Claude?** Open `starter_pack/migration_samples/claude_artifact_sample.html` and skip to sub-step 2.
+   * **From a live Claude Artifact:** Simple HTML, SVG, or Mermaid (`.mmd`) artifacts export directly via **Download**. Note that interactive Claude React (`.jsx` or `.tsx`) artifacts often call Claude-only `window.storage` APIs or external JavaScript CDNs that fail outside Claude; copying the raw source code and letting Gemini rebuild it cleanly is more reliable than asking Claude to bundle dependencies.
+2. **Recreate in Gemini Canvas:** Open a **New** task (or your migrated Project), attach or paste the Artifact source, and send:
 
 ```markdown
-Recreate this Claude artifact as a self-contained interactive HTML web app (or editable Word .docx, Google Doc, or PowerPoint .pptx) that renders cleanly in Gemini Canvas, preserving all interactive controls and visual clarity. Replace any Claude-specific data bindings with my connected Google Workspace or Microsoft 365 tools if needed.
+Recreate this Claude artifact as a self-contained interactive HTML web app [or replace with: editable Word .docx, Google Doc, or PowerPoint .pptx] with zero external CDN dependencies so it renders cleanly in Gemini Canvas. Replace any Claude-only `window.storage` calls with browser `localStorage` or in-memory state, and preserve all interactive controls and formatting.
 ```
 
-## Step 5: Migrate Scheduled Tasks and Custom MCP servers (optional, five minutes)
+## Step 5: Migrate schedules and MCP servers (optional, five minutes)
 
-Move recurring automations cleanly without double-running notifications:
+Move recurring automations and custom MCP connections cleanly without duplicate notifications:
 
-1. **Pause in Claude first:** Open **Scheduled** in Claude, copy each task's prompt and cadence, and pause or delete the task in Claude so both platforms do not run duplicate jobs.
-2. **Recreate in Gemini:** Confirm your time zone under **Settings > Personal > Timezone**, open **New**, and send:
+1. **Locate and pause source schedules in Claude first:**
+   * **Practicing without Claude?** Open `starter_pack/migration_samples/claude_scheduled_task_sample.md` and proceed to sub-step 2.
+   * **From a live Claude environment:** Standard `claude.ai` web chat does not have a **Scheduled** tab; check **Claude Desktop (Cowork) > Scheduled** (move any referenced local files to Drive or OneDrive first) or **Claude Code Routines** (`claude.ai/code/routines`). Copy the prompt and cadence, then **pause** the schedule in Claude—do **not** delete it until Gemini passes at least one live preview run.
+2. **Recreate in Gemini Scheduled:** Confirm your time zone under **Settings > Personal > Timezone**, open **New**, and send:
 
 ```markdown
-Schedule this recurring task to run every [day, time, and city time zone such as America/New_York]:
+Schedule this recurring task to run every [day, time, and time zone such as Monday at 8:00 AM Eastern Time (America/New_York)]:
 
-[Paste your copied task instructions here, noting whether to save outputs in Google Drive or OneDrive and to create unsent drafts only]
+[Paste your copied task prompt here; specify saving outputs to Google Drive or OneDrive and creating unsent drafts only]
 ```
 
-3. Open **Scheduled** in Gemini to verify the job is **Active**, inspect its **Plan**, and run one immediate preview.
-   * **Operational note:** Unattended Scheduled Tasks pause automatically if you do not open an interactive Gemini session for 14 days, and resume automatically the next time you sign in.
-4. **Move Custom MCP servers (IT administrator step):** Never paste API keys or `.mcp.json` secrets into user prompts. Hand any custom Claude MCP server URLs to your Gemini Administrator to register centrally under **Gemini Admin Console > Library > Connectors > + Add MCP Server** using OAuth 2.0 with PKCE enabled, HTTP Basic disabled, and least-privilege per-tool policies (`Block` destructive writes, `Ask` on governed writes).
+3. **Verify and understand unattended limits:** Open **Scheduled** in the left sidebar to confirm the task is **Active**, inspect its **Plan**, and run one immediate test.
+   * **Note:** Unattended Scheduled Tasks cannot satisfy interactive `Ask` tool prompts, so scope scheduled runs to `Allow`-permitted read tools and unsent drafts. Unattended tasks also auto-pause if you do not open an interactive Gemini session for 14 days (resuming on next sign-in); route monthly or mission-critical headless cron jobs to Cloud Scheduler or Agent Development Kit (ADK).
+4. **Migrate MCP servers (IT administrator step):** Never paste API keys or config secrets into chat. Split Claude MCP configurations into two buckets:
+   * **Remote HTTPS Claude Custom Connectors:** Hand the server URL to your Gemini Administrator to register centrally under **Gemini Admin Console > Library > Connectors > + Add MCP Server** using OAuth 2.0 with **Enable PKCE Support**, **Use HTTP Basic Authentication** unchecked, deny-by-default tool policies (`Organization = Block`, `Access for new tools = Block`), and optional reviewed connector Skills (`.zip`, up to 500 KiB, up to five Skills).
+   * **Local `stdio` servers (`claude_desktop_config.json` and `.mcp.json`):** Local `npx`, `uvx`, `node`, or `python` subprocesses have no HTTPS URL and cannot register directly in Gemini Admin Console. Replace them with built-in Gemini connectors where available, or host proprietary integrations as remote Streamable HTTP MCP services (for example, on Cloud Run) behind OAuth 2.0 plus PKCE.
 
-## Step 6: Verify your migrated workspace (three minutes)
+## Step 6: Verify and clean up your workspace (three minutes)
 
-Run these three verification checks before closing Claude:
+Run these four checks before wrapping up Day 2B:
 
-1. **Memory check:** In a **New** Gemini task, ask: `What do you remember about my role, active projects, and report formatting preferences?` Inspect **Customize > Memory > Memory logs** to confirm clean entries with zero secrets.
-2. **Skills and Projects check:** Open one migrated Project and ask a test question referencing an attached file; type `/` in the prompt bar to confirm every uploaded custom Skill appears and runs cleanly.
-3. **Optional model comparison:** Open the **Auto** model selector in the prompt bar. If your administrator enabled third-party models, run one migrated Skill on **Gemini 4** and once on **Claude Sonnet 5.5** or **Claude Opus 5.5** to confirm identical connector access, Memory recall, and approval controls across models.
+1. **Memory check:** In a **New** task, ask: `What do you remember about my role, active projects, and report formatting preferences?` Inspect **Customize > Memory > Memory logs** to confirm zero secrets were saved.
+2. **Projects and Skills check:** Open your migrated Project and run one test prompt; type `/` in the prompt bar to confirm your migrated Skill appears and runs cleanly.
+3. **Optional model comparison (if IT enabled third-party models):** Open the **Auto** selector, run one migrated Skill on **Claude Sonnet 5.5** or **Claude Opus 5.5**, and confirm identical connector access and approval prompts (remembering billing, partner terms, and compliance scope differ from Gemini 4). **Switch the model selector back to `Auto` immediately afterward**—the picker remembers your last model across new tasks, so leaving it on Claude keeps metered third-party billing active.
+4. **Clean up synthetic workshop items:** If you practiced with `starter_pack/migration_samples/` on a production corporate account, delete the synthetic `Jordan Taylor` and `Cymbal Retail` lines from **Customize > Memory > Memory logs** (never select **Reset**), delete any test schedule under **Scheduled**, and remove temporary practice Skills via **More options (`...`) > Delete**.
 
-**Note for engineering teams migrating developer repositories (`CLAUDE.md`, `.claude/`, `.mcp.json`):** Keep repository-level coding rules under 200 lines in version control, extract reusable procedures into `SKILL.md` bundles following `agentskills.io`, audit `.mcp.json` files to eliminate plaintext secrets in favor of managed OAuth 2.0, and map deterministic CI or repository hooks into reviewed helper scripts or Agent Development Kit (ADK) services.
+**Note for engineering teams migrating developer repositories:** Map repository-level coding rules cleanly outside the Gemini Enterprise web UI:
 
-**Checkpoint:** Your durable Claude Memories appear in **Memory logs**, active Projects hold their files and instructions, custom Skills trigger via `/`, Artifacts render cleanly in **Canvas**, duplicate Claude schedules are paused, and zero plaintext credentials were imported.
+* `CLAUDE.md` -> keep concise coding standards (under 200 lines) in version control as `GEMINI.md` or `AGENTS.md` (Gemini Enterprise web UI does not auto-read git files).
+* `.claude/skills/` and `.claude/commands/` -> standardize into portable `SKILL.md` bundles following `agentskills.io`.
+* `.claude/agents/` and `.claude/settings.json` hooks (`PreToolUse`, `PostToolUse`) -> move to reviewed helper scripts, continuous integration (CI) checks, Admin Console tool policies, or ADK callbacks.
+* `.mcp.json` and `claude_desktop_config.json` -> **rotate** (do not merely delete) any secrets previously stored in plaintext, and migrate remote endpoints to OAuth 2.0 plus PKCE.
+
+**Checkpoint:** Your durable Claude preferences appear in **Memory logs**, active Projects hold updated instructions, custom Skills trigger via `/`, Artifacts render cleanly in **Canvas**, duplicate Claude schedules are paused, synthetic training entries are cleaned up, and the model picker is back on **Auto**.

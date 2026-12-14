@@ -1,99 +1,131 @@
 # Day 2C: Migrate from Glean Agents to Gemini
 
-**Audience:** Glean Agent builders, operations leads, platform architects, and IT administrators transitioning Glean Agents, Collections, Apps, and connectors to Gemini Enterprise  
-**Duration:** 45 to 90 minutes  
-**Prerequisite:** Completed **Admin setup and prerequisites** plus Day 1 core labs (if you do not have a live Glean tenant during the workshop, use the synthetic Glean exports in `starter_pack/migration_samples/`)
+**Audience:** Glean Agent builders, operations leads, platform architects, and IT administrators transitioning Glean Agents, Collections, Verified Answers, and connectors to Gemini Enterprise  
+**Duration:** 45 to 60 minutes hands-on (90 minutes as a full migration clinic with live triage, approval testing, and cutover planning)  
+**Prerequisite:** Completed [Admin setup and prerequisites](setup_gemini.md) and Day 1 core labs (practicing without a live Glean tenant? Use the synthetic samples in `starter_pack/migration_samples/`)  
+**Last updated:** December 14, 2026
 
-Organizations adopting Gemini Enterprise alongside an existing Glean deployment often maintain dozens or hundreds of Glean Agents built by business teams. Moving those workflows successfully requires two things: converting active Glean Agent definitions into portable, user-editable Gemini **Skills** and **Scheduled Tasks**, and planning a phased transition that avoids bot sprawl, orphaned permissions, and risky all-at-once cutovers.
+Organizations adopting Gemini Enterprise alongside Glean often maintain dozens or hundreds of business-built Glean Agents. Migrating cleanly requires two disciplines: converting active Glean Agent exports into portable, owner-editable Gemini **Skills** and **Scheduled Tasks**, and planning a phased transition that avoids bot sprawl, permission surprises, and risky all-at-once cutovers.
 
-## Triage before migrating (the 80/20 rule)
+**Note (pilot scope and no coding required):** December 2026 general availability (GA) runs on Global data residency for non-regulated workloads; schedule regulated or regional-residency migrations for Q1 2027 (roadmap targets are informational only, subject to change without notice, and are not purchasing commitments). Business users do not need coding skills for Exercises 1 and 2—Gemini translates structured `.yaml` and `.json` exports into plain-English Skills automatically, and IT-only sections are marked **[IT Administrator]**. On Windows, right-click `.yaml`, `.md`, or `.json` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to inspect and copy text cleanly.
+
+## Triage active and seasonal agents first (10 minutes)
 
 Do not bulk-migrate every historical Glean Agent blindly. Enterprise migrations consistently find that 10% to 20% of agents drive over 80% of weekly value, while bulk service-account migrations strip edit rights from the business owners who built them. Complete this 10-minute triage first:
 
-1. **Filter by 30-day active runs:** Export your Glean Agent usage report and retire dormant, duplicate, or single-run test agents instead of carrying sprawl into Gemini.
-2. **Consolidate overlapping department bots:** Merge five near-identical regional QBR or ticket-triage agents into one parameterized Gemini **Skill** that accepts region, account, or timeframe as natural-language inputs.
-3. **Preserve user edit ownership:** Avoid bulk-importing user-built agents under a single central IT service account, which locks business authors into view-only access. Instead, have workflow owners upload converted `.zip` Skills into their own workspace (**Customize > Skills > + Add skill > Upload**) and publish team-approved `.zip` bundles in a shared Google Drive, SharePoint, or Git **Skills Catalog**.
-4. **Classify each surviving agent into one of three buckets:**
-   * **Wave 1 (Direct Day 2 migration):** Conversational **Auto Mode** agents, **Workflow Mode** agents with Chat, Input Form, or Schedule triggers, and Glean **Collections** or **Apps** over Google Workspace, Microsoft 365, BigQuery, Jira, Confluence, Salesforce, ServiceNow, or Slack.
-   * **Wave 2 (Coexistence via read-only MCP):** Agents querying long-tail legacy systems not yet connected directly to Gemini—bridge these temporarily using Glean's read-only **Glean MCP Server** while native connectors come online.
-   * **Wave 3 (Engineering redesign):** Event-driven webhook triggers, headless API pipelines (`/rest/api/v1/agents/runs`), or proprietary OpenAPI Custom Actions requiring Cloud Run MCP wrappers or Agent Development Kit (ADK) services.
+1. **Pull a 90-day usage report plus seasonal tags ([IT Administrator] or Insights Moderator):** In **Glean Admin Console > Insights > Agents**, download usage metrics as CSV (default metrics use a trailing 28-day window—extend to **90 days** so high-value quarterly business review [QBR], quarterly close, and compliance agents are not accidentally retired). For fleets over 50 agents, query Glean Customer Event logs (`WORKFLOW_RUN` events) or `/rest/api/v1/insights`.
+2. **Consolidate overlapping department bots:** Merge five near-identical regional QBR or ticket-triage agents into one parameterized Gemini **Skill** that accepts region, account, or quarter as inputs.
+3. **Preserve business owner edit rights:** Avoid bulk-importing user-built agents under a single central IT service account, which locks original authors into view-only access. Have workflow owners create or upload their converted Skills directly in **Customize > Skills** and host approved `.zip` bundles (plus plain-text `SKILL.md` copies) in a read-only, maintainer-controlled Drive, SharePoint, or Git **Skills Catalog**.
+4. **Classify every surviving agent into three waves:**
+   * **Wave 1 (Direct Day 2 migration):** Conversational **Auto mode** agents, **Workflow mode** agents with Chat, Input Form, or Schedule triggers, and Glean **Collections** (plus legacy Glean Apps and Verified Answers) over Google Workspace, Microsoft 365, BigQuery, Jira, Confluence, Salesforce, ServiceNow, or Slack.
+   * **Wave 2 (Temporary coexistence bridge):** Agents querying non-regulated long-tail legacy systems not yet connected directly to Gemini—optionally bridge these via a tightly scoped read-only **Glean Model Context Protocol (MCP) server** (Preview Custom MCP) for 30 to 90 days while built-in connectors come online.
+   * **Wave 3 (Engineering redesign):** Event-driven webhook triggers, headless REST API pipelines (`/rest/api/v1/agents/runs`, `/runs/wait`, `/stream`), mission-critical headless cron jobs, Custom Indexing API datasources, or proprietary OpenAPI Custom Actions requiring Cloud Run MCP wrappers or Agent Development Kit (ADK) services.
 
 ## Map Glean components to Gemini
 
-Glean Agent Builder exports two distinct formats depending on how an agent was built. Use the following mapping table to translate every Glean building block cleanly into Gemini:
+Glean Agent Builder exports two distinct formats depending on how an agent was built. Use the following mapping table to translate every Glean asset cleanly into Gemini:
 
-| Glean component | Glean export format | Gemini target | Conversion strategy |
+| Glean component | Source export format | Gemini target | Conversion strategy |
 | :--- | :--- | :--- | :--- |
-| **Agent Builder: Auto Mode** | `.zip` archive containing `spec.yaml` and `instructions.md` | **Skill** (`<skill-name>.zip` with `SKILL.md`) | Map `spec.yaml` metadata into YAML frontmatter (`name` and `description`) and rewrite `instructions.md` tool calls to live Gemini connectors |
-| **Agent Builder: Workflow Mode** | `.json` workflow configuration (triggers, steps, branches, loops, tools) | **Skill** (multi-phase instructions plus optional helper scripts) | Convert `[[placeholder]]` form inputs into Skill parameters, turn fan-out branches into parallel work, and gate all write steps with Phase 2 approval |
-| **Chat Message and Input Form triggers (`[[placeholder]]`)** | Embedded in `spec.yaml` or `.json` | Skill invocation (`/skill-name`) with required input prompts | Instruct the Skill to verify required inputs (or ask once in chat if missing) before executing |
-| **Schedule triggers** | Agent Library schedule settings | **Scheduled Tasks** (cloud execution) | Recreate cadence in **Scheduled** after pausing the Glean schedule; note the 14-day interactive session renewal rule |
-| **Glean Collections and Apps** | Curated document lists plus app prompts | **Projects** (shared files plus instructions) and **Gemini Notebook** (cited Q&A) | Move static reference files into a Gemini Project or Notebook for grounded citations and Studio outputs |
-| **External Remote MCP servers** | Glean Admin remote MCP config | Gemini Admin Console **Library > Connectors > + Add MCP Server** | Re-register centrally with OAuth 2.0 plus PKCE, HTTP Basic disabled, and deny-by-default tool policies |
-| **Custom Actions (OpenAPI specs)** | OpenAPI YAML or JSON action specs | Built-in 65+ Gemini connectors, or Cloud Run **Custom MCP** server | Replace with built-in connectors where available (Jira, Salesforce, ServiceNow, Slack); wrap proprietary internal REST APIs in a lightweight OAuth 2.0 MCP server |
-| **Legacy long-tail knowledge (transition bridge)** | Managed **Glean MCP Server** (OAuth 2.1 plus PKCE, read-only) | Temporary **Custom MCP** connector in Gemini Admin Console | Expose read-only Glean search and read-only agents during a 30- to 90-day transition so users work in Gemini immediately without big-bang cutover risk |
+| **Agent Builder: Auto mode** | `.zip` with `spec.yaml`, `instructions.md`, plus optional `skills/` and `subagents/` | **Skill** (`<skill-name>.zip` with `SKILL.md`) | Map `spec.yaml` metadata into YAML frontmatter (`name` and `description`), preserve bundled `skills/` and `subagents/`, and rewrite tool calls to live Gemini connectors |
+| **Agent Builder: Workflow mode** | `.json` workflow (triggers, steps, branches, loops, tools; URLs stripped and emails obfuscated on export) | **Skill** (multi-phase instructions plus optional helper scripts) | Restore redacted URLs and emails, map `[[placeholder]]` inputs into Skill parameters, and back every write step with Admin Console `Ask` or `Block` tool policies |
+| **Chat Message and Input Form triggers (`[[placeholder]]`)** | Embedded in `spec.yaml` or `.json` | Skill invocation (`/<skill-name>`) with required input checks | Instruct the Skill to verify every required input (or ask once in chat if missing) before running |
+| **Schedule triggers** | Agent Library personal schedules (`Allow agent to run on a schedule`) | **Scheduled Tasks** (cloud execution) | Disable scheduling on the Glean agent (to stop all subscribers' duplicates) and recreate in Gemini **Scheduled**; route mission-critical headless cron jobs to Wave 3 |
+| **Collections, Verified Answers, and legacy Glean Apps** | Collections API (`/rest/api/v1/listcollections`), Answers API, or manual audit | **Projects** (living instructions plus linked files) and **Gemini Notebook** (cited Q&A) | Audit document permissions first so mixed-access files are not over-shared; move living rules into Projects and curated Q&A sources into Notebook |
+| **External Remote MCP servers** | Glean Admin remote MCP config | Gemini Admin Console **Library > Connectors > + Add MCP Server** (Preview) | Re-register centrally with OAuth 2.0 plus Proof Key for Code Exchange (PKCE), HTTP Basic disabled, and deny-by-default tool rules |
+| **Custom Actions (OpenAPI specs)** | OpenAPI YAML or JSON action specs (`OAuth User`, `OAuth Admin`, or `None`) | 65+ built-in Gemini connectors, or Cloud Run **Custom MCP** (Preview) | Replace standard software-as-a-service (SaaS) actions with built-in connectors; wrap proprietary internal APIs in OAuth 2.0 MCP servers (note `OAuth Admin` actions may need per-user permission mapping) |
+| **Long-tail knowledge (Wave 2 bridge)** | **Glean MCP server** (OAuth 2.1 Static Client plus PKCE) | Temporary **Custom MCP** connector (Preview) in Gemini Admin Console | Enforce read-only tool allowlists on **both** Glean and Gemini sides with a 30- to 90-day sunset date |
 
-## Exercise 1: Convert a Glean Auto Mode agent (15 minutes)
+## Exercise 1: Convert a Glean Auto mode agent (15 minutes)
 
-Glean **Auto Mode** agents export as a `.zip` package containing `spec.yaml` (agent ID, name, description, triggers, and tools) and `instructions.md` (system prompt). Follow these steps to convert an Auto Mode export into a governed Gemini Skill:
+Glean **Auto mode** agents export as a `.zip` package containing `spec.yaml`, `instructions.md`, and any optional nested `skills/` or `subagents/` folders (teams managing 50+ agents as code can also sync `.glean/agents/` via Git). Follow these steps to convert an Auto mode export into an active Gemini Skill:
 
-1. **Export from Glean:** In Glean **Agent Builder**, open your target **Auto Mode** agent (requires Viewer or Edit access plus agent-creation permission) and export its `.zip` bundle (`spec.yaml` and `instructions.md`).
-   * **Practicing without Glean?** Use `starter_pack/migration_samples/glean_auto_mode_sample.zip` (or view the unpacked `spec.yaml` and `instructions.md` inside `starter_pack/migration_samples/glean_auto_mode_sample/`).
-2. **Scrub sensitive details:** Inspect `spec.yaml` and `instructions.md` to confirm zero hardcoded API tokens, private webhook URLs, or confidential customer records remain.
-3. **Convert inside Gemini:** Open a **New** task in Gemini, select **+ > Upload files**, attach `glean_auto_mode_sample.zip` (or paste `spec.yaml` and `instructions.md` directly if browser data loss prevention [DLP] blocks uploads), and enter:
+1. **Export from Glean:** In Glean **Agent Builder**, open your target **Auto mode** agent (published agents require Viewer or Edit access plus agent-creation rights; never-published drafts require Edit access; Admins and Agent Moderators can export any agent) and export its `.zip` bundle.
+   * **Practicing without Glean?** Use `starter_pack/migration_samples/glean_auto_mode_sample.zip` (or open the unpacked `spec.yaml` and `instructions.md` inside `starter_pack/migration_samples/glean_auto_mode_sample/`).
+2. **Inspect and scrub sensitive details:** Unpack or review every file (`spec.yaml`, `instructions.md`, and any nested `skills/` or `subagents/`) on an IT-managed device to confirm zero hardcoded API tokens, private webhook URLs, or regulated customer records remain.
+3. **Convert inside Gemini:** Open a **New** task in Gemini, select **+ > Upload files** to attach `glean_auto_mode_sample.zip` (if corporate data loss prevention [DLP] restricts local file uploads, do not bypass DLP for confidential data—ask IT to allowlist your managed tenant URL, or for this synthetic sample paste the unpacked `spec.yaml` and `instructions.md` text directly), and enter:
 
 ```markdown
-Convert this exported Glean Auto Mode agent (`spec.yaml` and `instructions.md`) into a reusable Gemini Skill following the open `SKILL.md` standard.
-1. Create clean YAML frontmatter with a lowercase kebab-case `name` (64 characters or fewer) and an imperative `description` stating both when to use the skill and when not to use it.
-2. Replace Glean-specific search or tool names with live Gemini connectors (Google Workspace or Microsoft 365, plus Jira, Confluence, Salesforce, ServiceNow, Slack, or BigQuery where relevant; include a graceful fallback when an optional connector is not connected).
+Convert this exported Glean Auto mode agent (`spec.yaml`, `instructions.md`, and any nested `skills/` or `subagents/` instructions) into a reusable Gemini Skill following the open `SKILL.md` standard.
+1. Create clean YAML frontmatter with a lowercase kebab-case `name` (64 characters or fewer, no leading, trailing, or double hyphens) and an imperative `description` (1,024 characters or fewer) stating both when to use and when not to use the skill.
+2. Replace Glean-specific search or tool names with live Gemini connectors (Google Workspace or Microsoft 365, plus Jira, Confluence, Salesforce, ServiceNow, Slack, or BigQuery where relevant; include a graceful fallback when a connector is not connected).
 3. Keep all business rules, required inputs (`[[placeholder]]` fields), and output templates intact.
-4. Add a mandatory Phase 2 human approval pause before any write action (such as creating an email draft, posting a message, or updating a ticket), and never send emails automatically.
+4. Add a mandatory Phase 2 human approval pause (where Gemini previews proposed documents or email drafts and waits for explicit sign-off) before any write action, and never send emails automatically.
 5. Present the converted `SKILL.md` cleanly and offer to save it as an active Gemini Skill right now.
 ```
 
-4. **Activate and verify:** Select **Create skill** on Gemini's inline card (or copy the generated `SKILL.md` into **Customize > Skills > + Add skill > Create manually**), wait roughly 15 seconds for the safety scan, open **Customize > Skills** to verify the Skill is **Active**, and run one test prompt via `/<skill-name>` using synthetic data.
-
-## Exercise 2: Convert a Glean Workflow Mode `.json` agent (20 minutes)
-
-Glean **Workflow Mode** agents export as a structured `.json` file containing explicit triggers (Input Form, Schedule), sequential steps, conditional branches, loops, and tool bindings. Follow these steps to convert a multi-step workflow into a parameterized Gemini Skill plus Scheduled Task:
-
-1. **Export from Glean:** In Glean **Agent Builder**, open your **Workflow Mode** agent and select **Export** to download its `.json` configuration.
-   * **Practicing without Glean?** Use `starter_pack/migration_samples/glean_workflow_sample.json` (a synthetic Customer Escalation Triage workflow with `[[account_name]]` and `[[severity_level]]` form inputs, a Monday morning schedule option, conditional SLA escalation branching, and an email draft action).
-2. **Convert the workflow JSON into a Skill:** Open a **New** task in Gemini, attach `glean_workflow_sample.json` with **+** (or paste the JSON directly), and send:
+4. **Review, create, and verify:** Select **Preview** on Gemini's inline skill card to inspect every instruction (especially for peer-built agents so no unsafe directives slip in), then select **Create skill**. Wait **15 to 30 seconds** for Gemini's safety scan and save to complete before leaving the page.
+   * **Manual creation option:** If you prefer manual setup, open **Customize > Skills > + Add skill > Create manually**, paste the skill name into **Name**, the description into **Description**, and only the Markdown body (without `---` YAML frontmatter) into **Instructions**, then select **Create**.
+   * Open **Customize > Skills > Discover > Created by you** to confirm the Skill shows a checkmark (**Active**—select **Activate** if marked **Inactive**). Note that prompt-level Phase 2 pauses must always be backed by Gemini Admin Console **`Ask`** or **`Block`** tool policies as the real security boundary.
+5. **Run a live dry-run test and export for your catalog:** Open a **New** task (or select **Use now** on the skill card) and run this copy-paste test:
 
 ```markdown
-Analyze this exported Glean Workflow Mode JSON configuration and convert it into a production-ready Gemini Skill plus a companion migration checklist:
-1. Extract every trigger (`INPUT_FORM` placeholders, `SCHEDULE` cadence, or `CHAT_MESSAGE` parameters) and list them clearly as Skill inputs—instruct Gemini to ask the user for any missing required inputs before starting.
-2. Translate every workflow step, conditional branch, and loop into numbered Skill phases. Use parallel research where independent lookups can run concurrently, and use exact code-based decimal calculations for any numeric SLA, score, or revenue checks.
-3. Map every Glean tool or action to its Gemini connector equivalent, and flag any unsupported event trigger, webhook, or proprietary OpenAPI action in a short "Admin follow-up required" table.
-4. Wrap every write action (email draft, ticket comment, channel post) inside a mandatory Phase 2 human approval gate—never send external communications automatically.
-5. Output the finished `SKILL.md` and offer to save it as a reusable Gemini Skill.
+/qbr-account-briefing-builder Account: Cymbal Retail, Quarter: Q4. Use these synthetic workshop notes only (do not search live email): Q4 Central Enterprise revenue is $312,000.00 against a $380,000.00 target (-17.89%). Open escalation: Priority 1 checkout timeout opened 45 minutes ago (15-minute initial response SLA breached), owner Jordan Taylor, target fix Dec 15. Pause at Phase 2 before saving any document or creating an email draft.
 ```
 
-3. **Create the Skill and test a dry run:** Select **Create skill**, wait for the safety scan, and run `/<skill-name>` in a **New** task with sample inputs (for example: `Account: Cymbal Retail, Severity: Priority 1, using my starter_pack escalation policy PDF`). Confirm Gemini follows the exact conditional branch and stops at the Phase 2 approval gate without creating stray writes.
-4. **Migrate any Schedule trigger:** If the Glean workflow ran on a recurring schedule, pause the schedule in Glean's Agent Library first, confirm your time zone under **Settings > Personal > Timezone**, and create the matching cloud schedule in Gemini **Scheduled** invoking `/<skill-name>`. Remember that unattended Scheduled Tasks pause automatically after 14 days without an interactive Gemini session and resume on next sign-in.
+Verify Gemini outputs the KPI table first, bolds `-17.89%`, and stops at Phase 2 without writing any files or drafts. Optionally select **More options (`...`) > Download** on your Skill card to see the portable `.zip` bundle you would publish to a read-only team **Skills Catalog**.
 
-## Exercise 3: Migrate Collections, Apps, and plan phased coexistence (15 minutes)
+## Exercise 2: Convert a Glean Workflow mode JSON (20 minutes)
 
-Handle non-agent Glean assets and long-tail connectors cleanly using these three patterns:
+Glean **Workflow mode** agents export as a `.json` file containing triggers, steps, branches, loops, and tool bindings. Exporting a Workflow `.json` from Glean automatically strips embedded URLs and obfuscates owner and recipient email addresses, so plan a quick restoration review before converting:
 
-1. **Move Glean Collections and Apps to Projects and Gemini Notebook:**
-   * **Ongoing working spaces (Glean Apps with team rules plus living docs):** Create a Gemini **Project**, upload or link the curated documents from Google Drive (or upload local copies on Microsoft 365), and paste the Glean App prompt rules into the Project's standing instructions.
-   * **Grounded Q&A and executive synthesis (Glean Knowledge Collections):** Create a **Gemini Notebook**, add the curated PDFs, Docs, or web sources, and run inline-cited Q&A or generate Studio outputs (**Audio Overview**, **Mind Map**, **Slide Deck**, **Quiz**, or **Reports**).
-2. **Re-register external Remote MCP servers:** Any remote MCP server previously linked to Glean registers directly under **Gemini Admin Console > Library > Connectors > + Add MCP Server** using OAuth 2.0 with PKCE enabled, HTTP Basic disabled, and **Organization = Block** followed by scoped **Workshop User Group** tool rules.
-3. **Optional phased coexistence bridge (Glean MCP Server: IT administrator pattern):**
-   * During a 30- to 90-day transition, Glean's managed **Glean MCP Server** (under Glean **Admin Console > Platform > Glean MCP server**) supports **OAuth 2.1 with PKCE** and exposes read-only Glean enterprise search and read-only agents (Glean blocks write tools from MCP exposure by design).
-   * IT administrators can optionally register Glean's read-only MCP endpoint as a temporary Custom MCP connector in Gemini Admin Console (per-user OAuth 2.0 plus PKCE, respecting each user's live permissions) so employees adopt Gemini on Day 1 without losing read access to long-tail connectors awaiting native cutover. Decommission the bridge once priority connectors and Skills cut over.
+1. **Export from Glean:** In Glean **Agent Builder**, open your **Workflow mode** agent and select **More options (`⋮`) > Export** to download its `.json` configuration.
+   * **Practicing without Glean?** Use `starter_pack/migration_samples/glean_workflow_sample.json` (a simplified illustrative Customer Escalation Service-Level Agreement [SLA] Triage export with three required form inputs—`[[account_name]]`, `[[severity_level]]`, and `[[hours_open]]`—a conditional SLA branch, redacted URL and email placeholders, a draft outreach action, and a Wave 3 OpenAPI webhook action).
+2. **Scrub secrets and restore redacted links:** Inspect the `.json` file on an IT-managed device. Remove any accidental tokens, private webhook URLs, or regulated data, and note where Glean stripped document links (`[STRIPPED_RUNBOOK_URL]`) or obfuscated recipient addresses (`[REDACTED_RECIPIENT_EMAIL]`) so you restore approved corporate links and recipients during conversion.
+3. **Convert the workflow JSON into a Skill:** Open a **New** task in Gemini, attach `glean_workflow_sample.json` with **+ > Upload files** (or paste the synthetic JSON text directly if local uploads are restricted), and send:
 
-## Understand honest architectural differences and migration boundaries
+```markdown
+Analyze this exported Glean Workflow mode JSON configuration and convert it into a production-ready Gemini Skill plus an "Admin follow-up required" table:
+1. Extract every trigger (`INPUT_FORM` placeholders, `allowScheduledRuns`, or `CHAT_MESSAGE` parameters) and list them clearly as required Skill inputs—instruct Gemini to ask the user once for any missing required inputs before starting.
+2. Translate every workflow step, conditional branch, and loop into numbered Skill phases. Use parallel research where independent lookups can run concurrently, and use exact code-based decimal arithmetic for all numeric SLA percentage checks.
+3. Restore `[REDACTED_RECIPIENT_EMAIL]` to `escalation-desk@example.com` (workshop training address) and point `[STRIPPED_RUNBOOK_URL]` to `starter_pack/customer_escalation_sla_policy.pdf` (or pasted `customer_escalation_sla_policy.md`).
+4. Map every Glean tool to its Gemini connector equivalent, and list any unsupported event trigger, webhook, or proprietary OpenAPI action (`OAUTH_ADMIN` or custom webhook) in an "Admin follow-up required" table instead of invoking it.
+5. Wrap every write action (email draft, ticket update, channel post) inside a mandatory Phase 2 human approval pause—never send external messages automatically.
+6. Output the finished `SKILL.md` and offer to save it as a reusable Gemini Skill.
+```
 
-Set accurate expectations with stakeholders before starting a large Glean migration by reviewing these four architectural shifts:
+4. **Review, save, and test the `>= 75%` decimal branch:** Inspect the generated Skill via **Preview**, verify the **"Admin follow-up required"** table flags `proprietary_incident_paging_webhook`, select **Create skill**, and wait **15 to 30 seconds** until it shows **Active** under **Customize > Skills**. Then open a **New** task, attach `starter_pack/customer_escalation_sla_policy.pdf` (or paste `starter_pack/migration_samples/customer_escalation_sla_policy.md` if local uploads are restricted), and run:
+
+```markdown
+/customer-escalation-sla-triage Account: Cymbal Retail, Severity: Priority 2, Business Hours Since Reported: 6.5. Use the attached or pasted Customer Escalation and SLA Policy (Priority 2 target resolution = one business day, or 8 business hours). Do not search live email; assume an active regional checkout slowdown affecting an Enterprise account with $312,000.00 in quarterly revenue. Pause at Phase 2 before creating any draft.
+```
+
+Confirm Gemini computes **`81.25%`** (`6.5 / 8 * 100`), triggers the **`ESCALATION REQUIRED`** branch (`>= 75%`), flags the Wave 3 webhook for IT instead of executing it, and stops at Phase 2 with zero stray drafts.
+5. **Migrate recurring schedules safely:** For live multi-subscriber Glean workflows, disable scheduling on the Glean agent itself (so other subscribers do not keep receiving duplicate runs) rather than pausing only your own personal schedule. Then confirm **Settings > Personal > Timezone** in Gemini, open **New**, and send:
+
+```markdown
+Schedule `/customer-escalation-sla-triage` to run every Monday at 8:00 AM Eastern Time (America/New_York) across open Priority 1 and Priority 2 accounts, saving an unsent triage brief to my Google Drive or OneDrive. Never send emails automatically.
+```
+
+Remember that single-owner Gemini Scheduled Tasks auto-pause after 14 days without an interactive Gemini session (resuming on next sign-in); move mission-critical or team-wide unattended cron jobs to Wave 3 (ADK or Cloud Scheduler) so a three-week vacation never pauses operations.
+
+## Exercise 3: Migrate Collections and plan coexistence (15 minutes)
+
+Handle non-agent Glean knowledge assets and temporary coexistence cleanly using these three patterns:
+
+1. **Move Glean Collections, Verified Answers, and legacy Apps to Projects and Notebook:**
+   * **Inventory and audit permissions first:** Legacy Glean Apps now map to Glean Agents. For large deployments, export Collections (`/rest/api/v1/listcollections` and `getcollection`), Verified Answers (`/rest/api/v1/listanswers`), and Shortcuts (`/rest/api/v1/listshortcuts`). **Mandatory access-control check:** Glean Collections contain live cross-app links filtered per user by source permissions. Never upload local copies of mixed-permission documents into a shared Gemini Project or Notebook without verifying every recipient is authorized to read every file.
+   * **Ongoing workspaces (Projects):** Create a Gemini **Project**, paste standing rules via **Add text**, and link Google Drive files (Google Workspace) or keep files in an approved OneDrive or SharePoint folder accessed via your Microsoft 365 connector (avoiding stale local copies and DLP upload friction). *(Practicing without Glean? Paste `starter_pack/migration_samples/customer_escalation_sla_policy.md` into a test Project.)*
+   * **Cited Q&A and synthesis (Gemini Notebook):** Select **1 more > Notebook** in Gemini's left sidebar, create a Notebook, add approved PDFs, Google Docs, Word `.docx` files, web sources, or pasted text, and run inline-cited Q&A or Studio outputs (**Audio Overview**, **Mind Map**, **Slide Deck**, **Quiz**, or **Reports**).
+2. **Re-register external remote MCP servers ([IT Administrator]):** Register existing remote MCP servers centrally under **Gemini Admin Console > Library > Connectors > + Add MCP Server** (Preview) using **OAuth 2.0**, **Enable PKCE Support**, **Use HTTP Basic Authentication** unchecked, **Organization = Block**, **Access for new tools = Block**, and scoped **Workshop User Group** policies (you can also attach up to five reviewed `.zip` Skills, up to 500 KiB each, directly to the connector).
+3. **Optional Wave 2 coexistence bridge via Glean MCP server ([IT Administrator]):**
+   * **Security fact check:** Glean blocks write tools inside *Glean Agents* exposed over MCP, **not** across all Glean MCP Server or Gateway tools (which support write actions governed by Glean's Write Action Approval setting). Enforce read-only controls on **both** platforms.
+   * **Glean-side setup:** Enable Glean's OAuth server under **Glean Admin Console > Third-party access (OAuth) > Enable Glean OAuth Server** and create a **Static Client** registering Gemini's redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`. Under **Glean Admin Console > Platform > Glean MCP servers > MCP servers**, create a dedicated transition server scoped **only to approved, non-regulated long-tail datasources** (exclude Google Workspace, Microsoft 365, and SaaS apps already connected directly in Gemini to prevent crawl-lagged stale permissions) with all write tools removed.
+   * **Gemini-side setup:** Under **Gemini Admin Console > Library > Connectors > + Add MCP Server** (Preview), enter Server URL `https://<instance>-be.glean.com/mcp/default` (or `/mcp/<server_name>`), select **OAuth 2.0** (matching Glean's OAuth 2.1 Authorization Code plus PKCE flow), enter your Static Client credentials, Authorization URL `https://<instance>-be.glean.com/oauth/authorize`, Token URL `https://<instance>-be.glean.com/oauth/token`, minimal read scopes (`MCP`, `SEARCH`, `DOCUMENTS`, `AGENTS`), check **Enable PKCE Support**, leave **Use HTTP Basic Authentication** unchecked, set **Organization = Block** and **Access for new tools = Block**, scope only to the Wave 2 transition group, and run **Refresh tools** to verify every enabled tool is strictly read-only.
+   * **Coexistence governance and decommission checklist:** Assign a named executive owner and hard 30-, 60-, or 90-day sunset date (note dual-seat licensing cost and Global-only Preview terms); prohibit creating new permanent Scheduled Tasks or catalog Skills targeting the bridge; once priority built-in connectors cut over and trailing 14-day bridge usage drops to zero, run a seven-day tool-block deprecation test, delete the Custom MCP connector in Gemini Admin Console, revoke the Static OAuth Client and disable the server in Glean Admin Console, and archive audit logs.
+
+## Review architectural shifts and boundaries
+
+Align stakeholders before starting a large Glean migration by reviewing these five architectural differences (all roadmap timelines below are informational targets subject to change without notice and are not purchasing commitments):
 
 | Area | Glean architecture | Gemini Enterprise architecture (December 2026 GA) | Recommended Day 2 guidance |
 | :--- | :--- | :--- | :--- |
-| **Search and permissions model** | Pre-crawled external Enterprise Knowledge Graph mirroring source ACLs | Live API queries at runtime under each user's real-time source permissions (zero duplicate data index or crawl lag) | Emphasize zero stale permissions and zero external crawler API quotas; pair live Workspace or Microsoft 365 connectors with BigQuery and scoped Drive or SharePoint folders for broad analytics |
-| **Event and webhook triggers** | Supports Slack, Jira, webhook, and headless REST API (`/rest/api/v1/agents/runs`) triggers | Interactive tasks and time-based **Scheduled Tasks** at GA; native event triggers and headless Agent2Agent (A2A) integrations target 2027 roadmap (subject to change) | Migrate Chat, Input Form, and Schedule agents in Wave 1; route event-driven webhook automations to Cloud Run, Agent Development Kit (ADK), or Workspace Studio |
-| **Custom OpenAPI Actions** | Direct OpenAPI spec import inside Glean Action Builder | 65+ built-in connectors plus remote **Custom MCP** servers (Preview) | Replace standard SaaS actions with built-in Gemini connectors first; wrap proprietary internal REST APIs in a lightweight Cloud Run MCP server behind OAuth 2.0 plus PKCE |
-| **Central Agent Library publishing** | Admin-published company Agent Library | User-to-user `.zip` Skill sharing (**Download** and **Upload**) plus admin governance (**Library > Skills**: review, disable, delete); org-wide admin Skill publishing is post-GA | Host vetted, converted `.zip` Skills in a shared Drive, SharePoint, or internal Git **Skills Catalog** so every team member installs an editable copy |
+| **Search, permissions, and redlists** | Pre-crawled Enterprise Knowledge Graph mirroring source Access Control Lists (ACLs), plus Glean Redlists and Custom Indexing API (`/api/index/v1/`) | Live API queries at runtime under each user's real-time source permissions (zero duplicate index or crawl lag; subject to live SaaS API rate limits) | Before cutover, replace Glean LLM Redlists with built-in Drive or SharePoint permissions, sensitivity labels, or DLP policies; catalog Custom Indexing API sources for Wave 2 or 3; port company acronyms into Memory or Projects |
+| **Event and webhook triggers** | Supports Slack, Jira, webhook, and headless REST API (`/rest/api/v1/agents/runs`, `/runs/wait`, `/stream`) triggers | Interactive tasks and time-based **Scheduled Tasks** at GA; built-in event triggers and headless Agent2Agent (A2A) integrations target 2027 roadmap (subject to change) | Migrate Chat, Input Form, and Schedule agents in Wave 1; route event-driven webhooks to Cloud Run, ADK, Workspace Studio, or Microsoft Power Automate |
+| **Custom OpenAPI Actions** | Direct OpenAPI import supporting `OAuth User`, shared `OAuth Admin`, and `None` auth modes | 65+ built-in connectors plus remote **Custom MCP** servers (Preview) using per-user OAuth | Replace standard SaaS actions with built-in connectors first; audit `OAuth Admin` actions early (end users without direct downstream rights receive `403` under per-user OAuth) and wrap proprietary APIs in Cloud Run MCP servers |
+| **Skills Catalog and version control** | Admin-published central Agent Library | User-to-user `.zip` Skill sharing (**Download**, **Upload**, **Replace skill**) plus admin governance (**Library > Skills**: inspect, disable, delete); org-wide admin publishing is post-GA (subject to change) | Host version-tagged `.zip` and plain-text `SKILL.md` files in a read-only, maintainer-controlled Drive, SharePoint, or Git **Skills Catalog**; review embedded `scripts/` before publishing and use **Replace skill** for upgrades |
+| **Unattended scheduling** | Multi-subscriber personal schedules per published Workflow agent | Single-owner cloud **Scheduled Tasks** (auto-pause after 14 days without interactive sign-in) | Disable scheduling on source Glean agents during cutover; route team-critical or monthly headless schedules to Wave 3 (ADK or Cloud Scheduler) |
 
-**Checkpoint:** You triaged active Glean agents into three migration waves, converted at least one Auto Mode (`spec.yaml` plus `instructions.md`) or Workflow Mode (`.json`) export into an active Gemini Skill with Phase 2 approval gates, tested it live, and documented any Wave 2 coexistence or Wave 3 redesign items for IT.
+**Day 2C cleanup:** Delete any temporary synthetic practice Skills created during Exercises 1 and 2 via **Customize > Skills > [Skill] > More options (`...`) > Delete** and delete any test schedule under **Scheduled** before leaving the workshop.
+
+**Checkpoint:** You triaged active and seasonal agents into three waves (or practiced with the synthetic Glean samples), converted an Auto mode or Workflow mode export into an active Gemini Skill backed by Phase 2 approval gates, verified exact decimal branch math, flagged Wave 3 items for IT, and cleaned up temporary practice artifacts.
