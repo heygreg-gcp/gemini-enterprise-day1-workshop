@@ -5,7 +5,9 @@
 -- `bigquery-public-data.thelook_ecommerce` retail tables into your customer
 -- billing project with a 30-day automatic table expiration TTL.
 --
--- STEP 1 (Admin bash): Enable BigQuery APIs + managed remote MCP endpoint,
+-- STEP 1 (Admin bash): Enable the BigQuery API (enabling bigquery.googleapis.com
+-- automatically activates the managed remote MCP endpoint; the older
+-- `gcloud beta services mcp enable` command was removed in Cloud SDK 581.0.0)
 -- and grant the three minimal PROJECT-LEVEL roles (never grant dataViewer at
 -- project scope!).
 --
@@ -17,7 +19,6 @@
 --   # export MEMBER="principalSet://iam.googleapis.com/locations/global/workforcePools/YOUR_POOL_ID/group/YOUR_ENTRA_GROUP_OBJECT_ID_GUID"
 --
 --   gcloud services enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"
---   gcloud beta services mcp enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"
 --   for ROLE in roles/bigquery.jobUser roles/mcp.toolUser roles/serviceusage.serviceUsageConsumer; do
 --     gcloud projects add-iam-policy-binding "$BILLING_PROJECT_ID" \
 --       --member="$MEMBER" --role="$ROLE" --condition=None
@@ -50,8 +51,6 @@
 --     gcloud projects remove-iam-policy-binding "$BILLING_PROJECT_ID" \
 --       --member="$MEMBER" --role="$ROLE"
 --   done
---   # Optional: disable the BigQuery MCP endpoint if no longer needed:
---   # gcloud beta services mcp disable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"
 -- ============================================================================
 
 CREATE SCHEMA IF NOT EXISTS `your-gcp-project-id.workshop_retail_demo`

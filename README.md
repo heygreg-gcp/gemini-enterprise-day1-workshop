@@ -35,7 +35,7 @@ The core workshop runs in three hours (180 minutes) with zero coding prerequisit
 | :--- | :--- | :--- |
 | **Welcome and keynote** | 0:00-0:45 | Verify your company web sign-in link in a work browser profile (15 minutes), then introduce autonomous delegation with a five-minute live demo, enterprise trust controls, and transparent GA scope (30 minutes). |
 | **Labs 0 through 3** | 0:45-1:45 | Connect Google Workspace or Microsoft 365 (Lab 0, 10 minutes), teach persistent Memory (Lab 1, 10 minutes), delegate a background meeting prep task with Canvas steering (Lab 2, 20 minutes), and save and export a reusable Skill (Lab 3, 20 minutes). |
-| **Labs 4 through 6** | 1:45-2:30 | Configure a weekly Scheduled Task (Lab 4, 10 minutes), verify exact spreadsheet calculations with **Deny** and **Allow once** safety gates (Lab 5, 20 minutes), and organize shared files for parallel work inside a Project (Lab 6, 15 minutes). |
+| **Labs 4 through 6** | 1:45-2:30 | Configure a weekly Scheduled Task (Lab 4, 10 minutes), verify exact spreadsheet calculations with **Not now** (or **Deny**) and **Allow** (or **Allow once**) safety gates (Lab 5, 20 minutes), and organize shared files for parallel work inside a Project (Lab 6, 15 minutes). |
 | **Notebook, quiz, and Lab 7 cleanup** | 2:30-3:00 | Synthesize curated documents in Gemini Notebook (15 minutes), complete the five-question knowledge check (five minutes), and run Lab 7 workspace cleanup and ongoing support handoff (10 minutes). |
 
 ## Official documentation

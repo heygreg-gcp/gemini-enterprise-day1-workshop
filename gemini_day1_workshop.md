@@ -57,11 +57,13 @@ Follow these steps to connect and verify your workspace:
    * **Track B (Microsoft 365):** Select **Connect** on **Microsoft 365** and complete your normal Microsoft work sign-in to authorize Outlook, Calendar, OneDrive, SharePoint, and Teams. *(Tip for brand-new test accounts: if OneDrive reports `mysite not found`, open OneDrive once in a separate browser tab for 30 seconds to initialize it.)*
    * **Fallback (No Connectors Yet):** Start a **New** task, select the **+** button in the prompt bar, and confirm both **Web Search** and **Upload files** are available (test-attach `variance_sample.csv` or one PDF from `starter_pack/` so any corporate upload block surfaces immediately).
 
-After connecting your apps under **Customize > Connectors**, you can also select the **+** button in any prompt bar to inspect or toggle **Connectors** for that task. The following screenshots show the prompt-bar **Connectors** menu and a connected Track A Google Workspace suite (Track B displays one unified **Microsoft 365** entry):
+After connecting your apps under **Customize > Connectors**, you can also select the **+** button in any prompt bar to inspect or toggle **Connectors** for that task. The following screenshots show the prompt-bar **Connectors** menu, a connected Track A Google Workspace suite, and the **Customize > Connectors > Connected** confirmation view showing **Microsoft 365** alongside other connected tools:
 
 ![Gemini task prompt bar expanded from the plus icon highlighting the Connectors menu item](images/12_ui_toggle_connectors.png)
 
 ![Gemini Connectors panel showing seven Google Workspace apps connected: Google Drive, Docs, Sheets, Slides, Gmail, Calendar, and Chat](images/13_ui_workspace_connected.png)
+
+![Gemini Customize Connectors Connected view showing Microsoft 365 verified connected alongside Google Workspace and optional enterprise connectors](images/33_ui_m365_connected.png)
 
 4. Select **New** in the main navigation menu and run a quick read-only test:
    * **Track A prompt:** `Check my Google Calendar for the next five business days and list the three most recently modified files in my Google Drive. Do not send or modify anything.`
@@ -183,7 +185,7 @@ Turn the exact workflow we just completed into a reusable skill named "exec-meet
 6. Start a **New** task and run your Skill by typing `/` for Skills (note the prompt bar reminder: `Type / for skills or @ for plugins`)—or select **Use now** directly from the Skill detail dialog. If a permission card appears for drafting an email, select **Allow once** (never **Always allow**):
    * **Track A and Track B prompt:** `Run /exec-meeting-prep for next week's leadership sync (or Q4 Operational Priorities).`
    * **Fallback prompt:** Select **+ > Upload files**, attach `q4_operational_priorities_plan.pdf` and `customer_escalation_sla_policy.pdf` from `starter_pack/`, then enter: `Run /exec-meeting-prep for the Q4 Operational Priorities review using the attached documents.`
-7. **Export and share a Skill with teammates:** Open your Skill under **Customize > Skills** and select **More options (`...`) > Download** to export a portable `.zip` archive. Share that `.zip` through Google Drive, OneDrive, or SharePoint links (avoid sending `.zip` files containing scripts as email attachments, which corporate email security filters may quarantine) so teammates can import it under **Customize > Skills > + Add skill > Upload** (or update an existing Skill in place via **More options (`...`) > Replace skill**). Organization administrators can review, disable, or delete active skills in Gemini Admin Console under **Library > Skills**:
+7. **Export and share a Skill with teammates:** Open your Skill under **Customize > Skills** and select **More options (`...`) > Download** to export a portable `.zip` archive. Share that `.zip` through Google Drive, OneDrive, or SharePoint links (avoid sending `.zip` files containing scripts as email attachments, which corporate email security filters may quarantine) so teammates can import it under **Customize > Skills > + Add skill > Upload** (or update an existing Skill in place via **More options (`...`) > Replace skill**). As of December 2026 GA, Skills share user-to-user via `.zip` export and upload rather than org-wide admin push; organization administrators review, disable, or delete active skills in Gemini Admin Console under **Library > Skills**:
 
 ![Gemini Skill detail modal with the More options menu open highlighting Use now, Edit with Gemini, Edit manually, Download, Replace skill, Deactivate, and Delete](images/32_ui_skill_download_share.png)
 
@@ -211,11 +213,13 @@ Follow these steps to set your time zone, create a schedule, edit its Plan, and 
 5. **Trigger an immediate test preview:** In the schedule's conversation pane, enter a one-time preview prompt so you don't have to wait until Monday:
    `Run a one-time test execution of this Weekly Kickoff Brief (or Weekly Market Brief) right now so I can preview the output.`
 
+**Note:** Active Scheduled Tasks pause automatically if you do not open an interactive Gemini session for 14 days, and resume automatically the next time you sign in.
+
 **Checkpoint:** Your modified schedule appears under **Scheduled** with the updated **Plan**, and your one-time test prompt returns a grounded briefing immediately.
 
 ## Lab 5: Verify exact calculations and approval gates (20 minutes)
 
-**Goal:** Verify that Gemini executes exact spreadsheet calculations instead of estimating text (zero coding required) and test **Deny**, refine, and **Allow once** approval gates before creating any email draft.
+**Goal:** Verify that Gemini executes exact spreadsheet calculations instead of estimating text (zero coding required) and test **Not now** (or **Deny**), refine, and **Allow** (or **Allow once**) approval gates before creating any email draft.
 
 Standard AI chatbots can miscalculate sales revenue, forecasts, staffing counts, or vendor metrics because they predict text instead of running exact formulas. When you ask Gemini in plain English to use **exact verified calculations**, Gemini runs code-based decimal calculations in an isolated cloud workspace, produces an editable spreadsheet and interactive key performance indicator (KPI) dashboard, and pauses for your review before drafting outreach. Always verify calculation outputs before relying on them for financial reporting, or pin a team-reviewed script inside your Skill.
 
@@ -252,18 +256,18 @@ Phase 2: Stop and ask for my explicit approval showing the total flagged shortfa
 
 ![Gemini Canvas displaying the generated Quarterly Variance KPI Dashboard alongside the Phase 2 human approval pause showing exact $141,000.00 shortfall and zero drafts created](images/31_ui_variance_kpi_dashboard.png)
 
-5. **Test the Deny and refine path:** On Track A or Track B, open your Gmail or Outlook **Drafts** folder in another tab to confirm zero drafts were created (on Fallback, verify zero `.eml` files or draft blocks were created). Depending on your organization's connector policy in Gemini Admin Console, Gemini pauses either at the Skill's **Phase 2 Approval Gate** in chat or with a built-in **Agent needs your permission** approval card (**Deny** and **Allow once**—note that Gateway permission cards fire automatically once IT enables Gmail or Outlook connectors with `Ask` policy). Reject the initial outreach (select **Deny** if a permission card appears) and reply:
+5. **Test the reject and refine path:** On Track A or Track B, open your Gmail or Outlook **Drafts** folder in another tab to confirm zero drafts were created (on Fallback, verify zero `.eml` files or draft blocks were created). Depending on your organization's connector policy in Gemini Admin Console, Gemini pauses either at the Skill's **Phase 2 Approval Gate** in chat or with a built-in **Agent needs your permission** approval card (**Not now** and **Allow** on third-party connectors such as Microsoft 365, or **Deny** and **Allow once** on Google Workspace connectors—note that Gateway permission cards fire automatically once IT sets Gmail or Outlook draft creation to `Ask`). Reject the initial outreach (select **Not now** or **Deny** if a permission card appears) and reply:
    `Do not create the draft yet. Exclude the MidMarket category from outreach and re-run Phase 1 and Phase 2.`
 
-The following screenshot shows an example built-in human approval card (illustrating an email permission check governed by `Ask` policy) previewing exact recipient, subject, attachment, and body details alongside **Deny** and **Allow once** controls:
+The following screenshot shows an authentic built-in **Agent needs your permission** approval card for `outlook_create_draft_message` (governed by `Ask` policy) previewing the exact draft subject, recipient count, importance, and message content alongside **Not now** and **Allow** controls:
 
-![Gemini human approval permission card displaying full email preview details and Deny and Allow once action buttons](images/16_ui_hitl_approval_card.png)
+![Gemini Agent needs your permission approval card for Microsoft 365 outlook_create_draft_message showing subject Action Required Q4 Variance Mitigation Plan Central Enterprise and Not now and Allow buttons](images/16_ui_hitl_approval_card.png)
 
-6. **Test the Allow once path:** Review the updated summary table (only Central Enterprise at `-$68,000.00` and `-17.89%` remains flagged, and `west-lead@example.com` is removed) and confirm zero drafts still exist. Reply to confirm Phase 2 (and select **Allow once** if a permission card appears), then confirm the exact verified numbers appear in your updated spreadsheet and in the single unsent draft (**Track A and Track B:** Gmail or Outlook Drafts folder; **Fallback:** downloadable `.eml` file and `UNSENT DRAFT` block in chat) addressed solely to `central-lead@example.com`.
+6. **Test the approve path:** Review the updated summary table (only Central Enterprise at `-$68,000.00` and `-17.89%` remains flagged, and `west-lead@example.com` is removed) and confirm zero drafts still exist. Reply to confirm Phase 2 (and select **Allow** or **Allow once** if a permission card appears—never **Always allow**), then confirm the exact verified numbers appear in your updated spreadsheet and in the single unsent draft (**Track A and Track B:** Gmail or Outlook Drafts folder; **Fallback:** downloadable `.eml` file and `UNSENT DRAFT` block in chat) addressed solely to `central-lead@example.com`.
 
 **For analysts, developers, and security reviewers:** Behind the scenes, Gemini performs exact decimal calculations inside an isolated cloud sandbox that holds zero user credentials. See the **Technical addendum** in the [Modular connector add-ons guide](addon_modules.md) to inspect the pre-built reference calculation script (`scripts/compute_variance.py`, bundled inside `starter_pack/backup_skills/variance-action-check.zip`) and how Gemini isolates code execution from your credentials.
 
-**Checkpoint:** Gemini computes exact variance figures (`-$68,000.00` and `-17.89%` for Central Enterprise on synthetic sample data) with zero coding required, rejecting Phase 2 blocks draft creation cleanly, and confirming Phase 2 (selecting **Allow once** when prompted) creates a single unsent draft accurately.
+**Checkpoint:** Gemini computes exact variance figures (`-$68,000.00` and `-17.89%` for Central Enterprise on synthetic sample data) with zero coding required, rejecting Phase 2 blocks draft creation cleanly, and confirming Phase 2 (selecting **Allow** or **Allow once** when prompted) creates a single unsent draft accurately.
 
 ## Lab 6: Organize files in a Project and run parallel work (15 minutes)
 

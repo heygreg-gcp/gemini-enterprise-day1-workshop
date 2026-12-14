@@ -92,9 +92,9 @@ Hi team,
 Tomorrow's Gemini Day 1 value workshop moves you from basic AI chat to delegating real multi-step work across your everyday emails, calendar, spreadsheets, and documents. No programming or technical background is required.
 
 Before we start at {Start time and time zone} on {Workshop date}, complete these three quick steps:
-1. Open our company's Gemini sign-in link in a Chrome or Edge for Business window signed in only to your work account (not a mixed personal profile): [Open Gemini on web]({Tenant sign-in link})
+1. Open our company's Gemini sign-in link in a Chrome or Edge for Business window signed in only to your work account (not a mixed personal profile): {Insert your company sign-in link}
 2. Confirm you can sign in to Gemini on web (we'll connect your workspace tools together during Lab 0, and a Zero-Connector Fallback path is ready if your connectors are still awaiting approval).
-3. Download the workshop practice files (required if your workspace connectors aren't active yet, and used in Lab 5 and Gemini Notebook)—do not unzip .zip files; keep them compressed as .zip archives: [Download workshop practice files]({Starter pack link})
+3. Download the workshop practice files (required if your workspace connectors aren't active yet, and used in Lab 5 and Gemini Notebook)—do not unzip .zip files; keep them compressed as .zip archives: {Insert your workshop practice files link}
 
 Bring one recurring non-sensitive weekly report, meeting prep routine, or spreadsheet check you want to automate.
 
@@ -113,7 +113,7 @@ Thanks for joining yesterday's Gemini Day 1 value workshop. You built reusable S
 
 Keep momentum going this week with three next steps:
 1. Share a Skill with a teammate: open Customize > Skills, select More options (...) > Download, and share the .zip archive via a Drive, OneDrive, or SharePoint link so teammates can import it via + Add skill > Upload.
-2. Put one recurring workflow into production: refine the Skill or Scheduled Task you built and track weekly time saved against your pilot scorecard.
+2. Put one recurring workflow into production: refine the Skill or Scheduled Task you built and track weekly time saved against your pilot scorecard (note that unattended Scheduled Tasks pause automatically after 14 days without an interactive Gemini session and resume the next time you sign in).
 3. Use the right support path: select Send feedback inside Gemini strictly for product suggestions (do not attach confidential screenshots). For any bug, broken connector, or account issue that needs an investigation or timeline, contact your Gemini Administrator with your Task ID (found under More actions (...) > Show diagnostic info) so they can open a tracked Support Case in Gemini Admin Console.
 
 Bookmark these official guides for self-paced learning:
@@ -139,7 +139,7 @@ Keep this recovery cheat sheet open during delivery so a single workspace hiccup
 | Brand-new Microsoft 365 test user hits OneDrive `mysite not found` | Have the attendee open OneDrive in a separate browser tab once (takes 30 seconds to provision) or attach files locally | Run `Request-SPOPersonalSite` in SharePoint PowerShell when staging future Microsoft 365 test cohorts |
 | Third-party models (Claude) do not appear in the model selector | Keep the room on **Auto** (Gemini 4 smart routing) and skip only the two-model comparison bullet in the Bonus sprint | Admin sets a project spend limit, enables Pay-as-you-go overages, toggles Claude on in Gemini Admin Console **Configurations**, and waits 15 minutes |
 | Labs 2 or 3 run 10 minutes behind schedule | Have attendees upload `exec-meeting-prep.zip` (or `variance-action-check.zip` for Lab 5) from `starter_pack/backup_skills/` under **Customize > Skills > + Add skill > Upload** (15 seconds) so the whole room stays together for Labs 4 to 6 | Attendees customize their uploaded Skill manually after the session |
-| BigQuery returns `403 Permission Denied` during Add-On 1 | Share screen on facilitator's sandbox tenant to finish the query demo | Verify the three project-level IAM roles plus dataset-scoped `bigquery.dataViewer` (via Console or `bq update --source` with Entra Group Object ID GUID for WIF), `gcloud beta services mcp enable bigquery.googleapis.com`, customer billing project ID, and VPC-SC ingress rules |
+| BigQuery returns `403 Permission Denied` during Add-On 1 | Share screen on facilitator's sandbox tenant to finish the query demo | Verify the three project-level IAM roles plus dataset-scoped `bigquery.dataViewer` (via Console or `bq update --source` with Entra Group Object ID GUID for WIF), confirm `bigquery.googleapis.com` is enabled on the customer billing project, and check VPC-SC ingress rules |
 | Corporate browser policy blocks local file uploads | Connected users: reference shared Drive or SharePoint copies of `starter_pack/` by file name (Labs 0–5); Fallback, Projects, and Notebook users: paste plain-text copies into the prompt, **Add text**, **Copied text**, or **Create manually** | Align corporate browser DLP upload policies with IT before expanding to additional cohorts |
 | Lab 7 cleanup cannot delete Gmail or Outlook drafts via prompt | Tell attendees to discard test drafts directly inside **Gmail > Drafts > Discard drafts** or **Outlook > Drafts** | Expected behavior (Gmail connector omits delete-draft, and IT admins commonly block Outlook Delete tools) |
 

@@ -26,7 +26,7 @@ The following table helps facilitators choose the right 15- to 20-minute add-on 
 
 ### Admin setup (five minutes)
 
-1. In Gemini Admin Console, enable the **BigQuery** connector and enter the **Billing Project ID** of the customer Google Cloud project holding the target dataset (your Google-Hosted Project [GHP] does not store warehouse data or run BigQuery jobs). Enable `bigquery.googleapis.com` and run `gcloud beta services mcp enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"`.
+1. In Gemini Admin Console, enable the **BigQuery** connector and enter the **Billing Project ID** of the customer Google Cloud project holding the target dataset (your Google-Hosted Project [GHP] does not store warehouse data or run BigQuery jobs). Enable `bigquery.googleapis.com` in that project (`gcloud services enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"`, which activates the managed remote BigQuery MCP endpoint automatically—the older `gcloud beta services mcp enable` command was removed in Google Cloud SDK 581.0.0).
 2. Select **Manage access**, lock down the **Organization** default (`Set all tools = Block` and `Access for new tools = Block`) if scoping strictly to a pilot cohort, then under **Groups > Workshop User Group** configure per-tool policies across the nine BigQuery tools (**Cancel Job** defaults to **Block**, alongside **Execute Sql**, **Execute Sql Readonly**, **Get Dataset Info**, **Get Job**, **Get Query Results**, **Get Table Info**, **List Dataset Ids**, and **List Table Ids**). Keep **Execute Sql** set to **Ask** or **Block** when you want strictly read-only workshop analytics:
 
 ![Gemini Admin Console BigQuery access modal showing Organization and group scoping options and all nine BigQuery tools with Cancel Job blocked and per-tool Allow, Allow if safe, Ask, and Block controls](images/30_gac_bigquery_manage_access.png)
@@ -46,7 +46,7 @@ The following table helps facilitators choose the right 15- to 20-minute add-on 
 4. **Package as a reusable Skill:** Prompt Gemini to save this BigQuery-plus-Docs workflow as a reusable Skill so business leaders can re-run it weekly without writing SQL.
 
 **Known watch-outs:**
-* BigQuery returns `403 Permission Denied` if any of the three project-level IAM roles is missing on the billing project, if dataset-level `roles/bigquery.dataViewer` is missing on the target dataset, if `gcloud beta services mcp enable bigquery.googleapis.com` was not run, or if the connector points to the GHP ID instead of the customer's billing project.
+* BigQuery returns `403 Permission Denied` if any of the three project-level IAM roles is missing on the billing project, if dataset-level `roles/bigquery.dataViewer` is missing on the target dataset, if `bigquery.googleapis.com` is not enabled on the billing project, or if the connector points to the GHP ID instead of the customer's billing project.
 * **VPC Service Controls (VPC-SC):** If your customer BigQuery project sits inside a VPC-SC perimeter, calls from the external GHP return `403 PERMISSION_DENIED` unless a VPC-SC ingress policy permits your pilot principals and agent identity to call `bigquery.googleapis.com` MCP methods (or run December pilots in an isolated non-perimeter sandbox project).
 
 
@@ -135,7 +135,7 @@ The following table helps facilitators choose the right 15- to 20-minute add-on 
 
 ### Admin setup (10 minutes, using Google Cloud Storage remote MCP)
 
-1. In a customer Google Cloud project (not the GHP), enable `storage.googleapis.com` and run `gcloud beta services mcp enable storage.googleapis.com --project="$PILOT_PROJECT_ID"`. Create a dedicated pilot bucket containing one synthetic test policy file.
+1. In a customer Google Cloud project (not the GHP), enable `storage.googleapis.com` (`gcloud services enable storage.googleapis.com --project="$PILOT_PROJECT_ID"`, which activates the managed remote Cloud Storage MCP endpoint automatically). Create a dedicated pilot bucket containing one synthetic test policy file.
 2. Grant workshop attendees least-privilege IAM roles (never grant project-wide `roles/storage.admin` for read-only demos):
    * **Bucket level only:** Grant `roles/storage.objectViewer` strictly on your dedicated workshop bucket (`gs://<WORKSHOP_BUCKET>`).
    * **Project level:** Grant `roles/mcp.toolUser` and `roles/serviceusage.serviceUsageConsumer` (plus an optional custom role with strictly `storage.buckets.list` and `storage.buckets.get` only if attendees need to enumerate project buckets).
