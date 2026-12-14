@@ -1,5 +1,5 @@
 -- ============================================================================
--- Gemini Day 1 Value Workshop — Optional BigQuery Demo Dataset Setup (Add-On 1)
+-- Gemini Day 1 Value Workshop — Optional BigQuery Demo Dataset Setup (Day 2A, Module 1)
 -- ============================================================================
 -- Creates a least-privilege pilot dataset copying Google's public
 -- `bigquery-public-data.thelook_ecommerce` retail tables into your customer
@@ -37,6 +37,7 @@
 --     bq show --format=prettyjson "${BILLING_PROJECT_ID}:workshop_retail_demo" > ds.json
 --     jq --arg m "$MEMBER" '.access += [{"role":"roles/bigquery.dataViewer","iamMember":$m}]' ds.json > ds_updated.json
 --     bq update --source ds_updated.json "${BILLING_PROJECT_ID}:workshop_retail_demo"
+--     rm -f ds.json ds_updated.json
 --
 -- STEP 4 (Optional FinOps guardrail — dedicated pilot project ONLY):
 -- In Google Cloud Console under IAM & Admin > Quotas & System Limits (requires

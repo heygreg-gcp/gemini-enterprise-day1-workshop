@@ -175,7 +175,7 @@ Complete these steps to extract, edit, run, and share your custom Skill:
 Turn the exact workflow we just completed into a reusable skill named "exec-meeting-prep". It should take a meeting name or topic as an optional input (defaulting to my next priority meeting), gather context across my connected email, chat, calendar, and documents (or attached files and Web Search if no connectors are active), apply my saved formatting rules, generate a structured briefing document with an Open Questions section, and prepare an unsent summary email draft in Gmail or Outlook (or output a copy-pasteable UNSENT DRAFT block in chat if no email connector is enabled) without ever sending it automatically.
 ```
 
-2. On the in-chat `exec-meeting-prep` card, select **Preview** to inspect the draft or select **Create skill** directly. Wait about 15 seconds for the automated safety scan to finish and activate the skill.
+2. On the in-chat `exec-meeting-prep` card, select **Preview** to inspect the draft or select **Save skill** (or **Create skill**) directly. Wait 15 to 30 seconds for the automated safety scan to finish and activate the skill.
 3. In the main navigation menu, select **Customize > Skills**. Locate `exec-meeting-prep` under **Installed > Active** (check **Discover > Created by you** if it isn't yet installed; if inactive, open it and toggle it **Active**):
 
 ![Gemini Customize Skills catalog showing the Add skill button, Discover and Installed filters, and active reusable user skills](images/15_ui_skills_library.png)
@@ -250,7 +250,7 @@ Phase 1: Read the provided quarterly regional sales revenue spreadsheet (.xlsx o
 Phase 2: Stop and ask for my explicit approval showing the total flagged shortfall and affected leads before creating any email draft. Only after approval, create an unsent email draft in Gmail or Outlook—or, if no email connector is enabled, generate a downloadable .eml draft file and copy-pasteable UNSENT DRAFT text block in chat. Never send automatically.
 ```
 
-3. Select **Create skill** on the inline card, wait about 15 seconds for the automated safety scan to finish, and confirm `variance-action-check` is active under **Customize > Skills**. Start a **New** task, select the **+** button in the prompt bar, choose **Upload files**, attach `variance_sample.xlsx` from your computer, and enter:
+3. Select **Save skill** (or **Create skill**) on the inline card, wait 15 to 30 seconds for the automated safety scan to finish, and confirm `variance-action-check` is active under **Customize > Skills**. Start a **New** task, select the **+** button in the prompt bar, choose **Upload files**, attach `variance_sample.xlsx` from your computer, and enter:
    `Run /variance-action-check on this quarterly regional sales revenue spreadsheet.`
 4. **Inspect verified calculations and the live KPI dashboard:** Confirm Gemini reports the exact total flagged shortfall (`-$141,000.00` across three flagged rows), creates both the formatted spreadsheet and `variance_kpi_dashboard.html`, and stops cleanly at Phase 2 without creating any email draft. Select **Open** on `variance_kpi_dashboard.html` to inspect the interactive charts and filter buttons side-by-side in **Canvas**:
 
