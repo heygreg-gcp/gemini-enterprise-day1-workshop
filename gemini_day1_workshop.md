@@ -1,7 +1,7 @@
 # Gemini Day 1 value workshop: hands-on lab guide
 
 **Audience:** Business users, knowledge workers, analysts, and team leads (zero coding required)
-**Duration:** 105 minutes guided core labs (Labs 0 to 3, a 10-minute break, then Labs 4 to 6), plus 25 minutes for Gemini Notebook (10 minutes), five-question knowledge check (five minutes), and Lab 7 cleanup plus ongoing support (10 minutes)
+**Duration:** 105 minutes guided core labs (Labs 0 to 3, a 10-minute break, then Labs 4 to 6), plus 25 minutes for Gemini Notebook (15 minutes) and Lab 7 cleanup plus ongoing support (10 minutes)
 **Where to work:** Gemini on web (use the exact company sign-in link shared by your IT team or posted in the workshop chat—do not type a shortened address like `enterprise.gemini.google.com` without your company ID path, which displays a Page Not Found error)
 **Last updated:** December 15, 2026
 
@@ -12,7 +12,7 @@
 Download the practice files shared by your facilitator (from the companion `starter_pack/` folder) to your computer before Lab 0 so they are ready when needed:
 
 * **Do not unzip `.zip` archives:** Keep `workshop-seed-data.zip`, `exec-meeting-prep.zip`, and `variance-action-check.zip` compressed as `.zip` files when uploading them into Gemini (on Windows, **do not select Extract All**; if your browser auto-unzips downloads, re-download or ask your facilitator for the intact `.zip`).
-* **Keep two handy companion sheets open:** Download the one-page [Gemini attendee quick-reference card](attendee_quick_reference.md) (printable PDF in `starter_pack/attendee_quick_reference.pdf`) for desk use after Day 1, and open [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) if you want Finance, Sales, Human Resources, Legal, or IT Operations scenarios in Labs 2, 3, and 5.
+* **Keep two handy companion sheets open:** Download the one-page [Gemini attendee quick-reference card](attendee_quick_reference.md) (printable PDF in `starter_pack/attendee_quick_reference.pdf`) for desk use after Day 1, and open [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) (paired with five ready-to-upload department Excel workbooks under `starter_pack/role_workbooks/`) if you want Finance, Sales, Human Resources, Legal, or IT Operations scenarios in Labs 2, 3, and 5.
 * **Use non-sensitive, unencrypted data only:** Pick non-sensitive emails, meetings, and documents during December pilot workshops (on Microsoft 365, avoid files with restricted encryption labels such as encrypted Microsoft Purview sensitivity labels), or use the synthetic practice files in `starter_pack/`.
 
 If a step stalls or fails during a lab, use these quick fixes:
@@ -272,6 +272,10 @@ The following screenshot shows an authentic built-in **Agent needs your permissi
 
 6. **Test the approve path:** Review the updated summary table (only Central Enterprise at `-$68,000.00` and `-17.89%` remains flagged, and `west-lead@example.com` is removed) and confirm zero drafts still exist. Reply to confirm Phase 2 (and select **Allow** or **Allow once** if a permission card appears—never **Always allow**), then confirm the exact verified numbers appear in your updated spreadsheet and in the single unsent draft (**Track A and Track B:** Gmail or Outlook Drafts folder; **Fallback:** downloadable `.eml` file and `UNSENT DRAFT` block in chat) addressed solely to `central-lead@example.com`.
 
+**Role-swap option:** Teams running a department scenario from [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) can upload the matching `.xlsx` workbook from `starter_pack/role_workbooks/` (or paste its Markdown table under strict browser upload policies) and follow the same Phase 1 and Phase 2 reject-and-refine loop. The following screenshot shows the Finance cost-center swap verifying an exact `+$95,400.00` combined overrun across three flagged cost centers and pausing cleanly at Phase 2 with zero drafts created (excluding `CC-522` recomputes `+$66,150.00`):
+
+![Gemini Finance role swap output showing exact $95,400.00 combined overrun across CC-104, CC-211, and CC-522 with Phase 2 approval stop and zero email drafts created](images/40_ui_finance_role_swap.png)
+
 **For analysts, developers, and security reviewers:** Behind the scenes, Gemini performs exact decimal calculations inside an isolated cloud sandbox that holds zero user credentials. See the **Technical addendum** in [Day 2A: Enterprise connectors](day2_enterprise_connectors.md) to inspect the pre-built reference calculation script (`scripts/compute_variance.py`, bundled inside `starter_pack/backup_skills/variance-action-check.zip`) and how Gemini isolates code execution from your credentials.
 
 **Checkpoint:** Gemini computes exact variance figures (`-$68,000.00` and `-17.89%` for Central Enterprise on synthetic sample data) with zero coding required, rejecting Phase 2 blocks draft creation cleanly, and confirming Phase 2 (selecting **Allow** or **Allow once** when prompted) creates a single unsent draft accurately.
@@ -285,7 +289,9 @@ Personal **Projects** keep related tasks and shared reference files (uploaded fr
 Follow these steps to create a Project and launch parallel work:
 
 1. In the main navigation menu, select **+** (**New project**) beside **Projects** (or select **Projects > + New project**). Enter `2027 Strategic Planning` (or an active initiative you plan to keep, since Projects are renamed rather than deleted in the web app) and select **Create project**.
-2. Open the **Files** tab inside your Project, select **Add files**, and attach two to three reference files using **Upload files**, **Google Drive**, **Microsoft 365**, or **Add text** (if you are practicing with the synthetic PDFs on Microsoft 365 or Fallback, select **Upload files** to attach `q4_operational_priorities_plan.pdf` and `customer_escalation_sla_policy.pdf` from `starter_pack/`, or select **Add text** if corporate browser policy blocks local uploads).
+2. Open the **Files** tab inside your Project, select **Add files**, and attach two to three reference files using **Upload files**, **Google Drive**, **Microsoft 365**, or **Add text** (if you are practicing with the synthetic PDFs on Microsoft 365 or Fallback, select **Upload files** to attach `q4_operational_priorities_plan.pdf` and `customer_escalation_sla_policy.pdf` from `starter_pack/`, or select **Add text** if corporate browser policy blocks local uploads):
+
+![Gemini Project Files tab with the Add files menu expanded showing Upload files, Google Drive, Microsoft 365, and Add text options](images/35_ui_project_add_files.png)
 3. Switch back to the **Tasks** tab inside the Project and launch a parallel multi-brief objective:
 
 ```markdown
@@ -300,11 +306,11 @@ Using our Project reference files and live web context, work in parallel to crea
 
 **Checkpoint:** Your Project holds shared reference files across tasks, **Show summary > Subagents** displays three parallel helper runs, and Gemini synthesizes all three departmental briefs into one master table.
 
-## Closeout sprint: research curated sources in Gemini Notebook (10 minutes)
+## Closeout sprint: research curated sources in Gemini Notebook (15 minutes)
 
 When you need answers grounded in a curated set of trusted documents (with interactive inline passage citations and podcast-style briefings), use **Gemini Notebook for business** inside Gemini on web. Always verify citations against the linked source passage before sharing formal findings.
 
-Complete these steps to build a source-grounded notebook (completed during the 25-minute closeout block before the five-question knowledge check):
+Complete these steps to build a source-grounded notebook during the first 15 minutes of the closeout block:
 
 1. In the main navigation menu, select **Gemini Notebook** (if it is tucked under an overflow link such as **1 more**, select that link first), then select **+ New notebook**.
 2. Add two to three dense reference documents using **Upload files**, **Drive**, **Websites**, or **Copied text** (Microsoft 365 and Zero-Connector Fallback users: choose **Upload files** to attach `sample_rfp_cymbal_retail.pdf` and `customer_escalation_sla_policy.pdf` from `starter_pack/`, or choose **Copied text** if local upload is blocked).
@@ -318,14 +324,14 @@ Complete these steps to build a source-grounded notebook (completed during the 2
 
 ## Lab 7: Clean up resources and bookmark ongoing support (10 minutes)
 
-Leave your workspace tidy after the five-question knowledge check and confirm where to go for help after the workshop.
+Leave your workspace tidy at the end of the workshop and confirm where to go for help after Day 1.
 
 1. **Remove practice schedules:** Open **Scheduled**, select your Lab 4 test schedule, choose **More options (`...`) > Delete** (or open the task's **Show summary > Scheduled** section and choose **Actions > Delete**), and confirm.
 2. **Manage practice skills:** Open **Customize > Skills > Installed**, open `workshop-seed-data`, `exec-meeting-prep`, or `variance-action-check`, and select **More options (`...`) > Deactivate** or **Delete** for any skill you don't plan to keep.
 3. **Selectively clear synthetic memory entries:** Open **Customize > Memory > Memory logs**, select your preference file under **Files**, select **Edit this memory**, remove only synthetic workshop lines, and select **Save**. **Warning:** Never select **Reset** on the **Control** tab in a real work account unless you want to erase all personal memories permanently.
 4. **Clean up practice files, email drafts, Projects, and Notebooks:** Move the **Gemini Workshop Sandbox** folder to Google Drive Trash or the OneDrive or SharePoint Recycle bin (Fallback users: delete temporary exported `.docx`, `.eml`, or `.html` files from your local Downloads folder). Discard test email drafts directly in **Gmail > Drafts** (**Discard drafts**) or **Outlook > Drafts** (the Gmail connector does not provide a delete-draft action, and IT admins commonly block Outlook Delete tools). For your Lab 6 Project, remove practice files from the **Files** tab or rename the Project via **Project options > Edit** for real work, and optionally delete your practice notebook in **Gemini Notebook**.
 5. **Bookmark official resources and Day 2 tracks:**
-   * **Ready to scale on Day 2?** Continue to [Day 2: Scale and migrate](day2_overview.md) to add enterprise system connectors (BigQuery, Atlassian MCP, Salesforce, ServiceNow, Slack, or Custom MCP) or migrate existing work from **Claude**, **Glean**, **ChatGPT Enterprise**, or **Microsoft 365 Copilot**.
+   * **Ready to scale on Day 2?** Continue to [Day 2: Scale and migrate](day2_overview.md) to add enterprise system connectors (BigQuery, Atlassian MCP, Salesforce, ServiceNow, Slack, Snowflake-managed MCP, Oracle NetSuite, Shopify, or Custom MCP) or migrate existing work from **Claude**, **Glean**, **ChatGPT Enterprise**, or **Microsoft 365 Copilot**.
    * **Gemini end-user documentation:** [Gemini for business user guide](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/user)
    * **Enterprise release notes:** [Gemini for business release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes)
    * **Example business use cases:** [Example use cases in Gemini](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/use-cases/example-use-cases)

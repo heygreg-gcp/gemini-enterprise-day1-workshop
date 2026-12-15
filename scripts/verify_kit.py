@@ -9,7 +9,9 @@ import re
 import struct
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +33,10 @@ PROSE_DRIFT_PATTERNS = [
     (r"\bright-click\b", "Device-specific verb (use 'open the context menu')"),
     (r"\bdouble-click(?:ing)?\b", "Device-specific verb (avoid 'double-click')"),
     (r"\bone-click\b", "Device-specific phrase (use 'single-step')"),
+    (r"\bfive-question\s+(?:knowledge check|quiz)\b", "Removed Day 1 workshop quiz reference"),
+    (r"\bfour-question\s+(?:Day 2\s+)?(?:knowledge check|migration|scale)\b", "Removed Day 2 workshop quiz reference"),
+    (r"\bintake_and_quiz_template\.md\b", "Legacy quiz template filename (use intake_and_pulse_templates.md)"),
+    (r"\bForm 3\b|\bForm 4\b", "Legacy quiz form numbering (use Form 1 and Form 2)"),
 ]
 
 SKILL_ZIPS = [
@@ -236,6 +242,120 @@ def check_variance_script_and_datasets(errors: list[str]) -> int:
         return runs
 
 
+def read_xlsx_rows(path: Path) -> list[dict[str, str]]:
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(path, "r") as zf:
+        root = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))
+    table: list[list[str]] = []
+    for row in root.findall(".//m:sheetData/m:row", ns):
+        vals: list[str] = []
+        for c in row.findall("m:c", ns):
+            t_el = c.find("m:is/m:t", ns)
+            v_el = c.find("m:v", ns)
+            vals.append((t_el.text if t_el is not None else (v_el.text if v_el is not None else "")) or "")
+        table.append(vals)
+    headers = table[0]
+    return [dict(zip(headers, r)) for r in table[1:]]
+
+
+def q2(val: Decimal) -> str:
+    return f"{val.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):.2f}"
+
+
+def check_role_workbooks(errors: list[str]) -> int:
+    """Verify all five department Role Swap .xlsx workbooks and exact decimal checkpoints."""
+    base = ROOT / "starter_pack/role_workbooks"
+    expected_files = [
+        "finance_cost_center_variance.xlsx",
+        "sales_renewal_risk.xlsx",
+        "hr_hiring_velocity.xlsx",
+        "legal_vendor_compliance.xlsx",
+        "it_ops_sla_incidents.xlsx",
+    ]
+    checked = 0
+    for fn in expected_files:
+        p = base / fn
+        if not p.exists():
+            errors.append(f"[XLSX] Missing role workbook: {p.relative_to(ROOT)}")
+            return checked
+    # 1. Finance
+    fin = read_xlsx_rows(base / "finance_cost_center_variance.xlsx")
+    checked += 1
+    flagged_fin = []
+    for r in fin:
+        b, a = Decimal(r["Q4_Budget_USD"]), Decimal(r["Q4_Actual_USD"])
+        diff = a - b
+        pct = (diff / b) * Decimal("100")
+        if pct > Decimal("10"):
+            flagged_fin.append((r["Cost_Center"], q2(diff), q2(pct)))
+    fin_total = sum(Decimal(d) for _, d, _ in flagged_fin)
+    fin_ex = sum(Decimal(d) for cc, d, _ in flagged_fin if cc != "CC-522")
+    if (
+        len(flagged_fin) != 3
+        or q2(fin_total) != "95400.00"
+        or q2(fin_ex) != "66150.00"
+        or ("CC-104", "38400.00", "16.00") not in flagged_fin
+    ):
+        errors.append(f"[XLSX-MATH] finance_cost_center_variance.xlsx mismatch: {flagged_fin}, {fin_total}, {fin_ex}")
+
+    # 2. Sales
+    sales = read_xlsx_rows(base / "sales_renewal_risk.xlsx")
+    checked += 1
+    risk_sales = [
+        r for r in sales
+        if int(r["Renewal_Days"]) <= 30 and (Decimal(r["Usage_Target_Pct"]) - Decimal(r["Usage_Actual_Pct"])) > Decimal("10")
+    ]
+    sales_total = sum(Decimal(r["Annual_Contract_USD"]) for r in risk_sales)
+    sales_ent = sum(Decimal(r["Annual_Contract_USD"]) for r in risk_sales if r["Segment"] == "Enterprise")
+    if len(risk_sales) != 3 or q2(sales_total) != "725000.00" or q2(sales_ent) != "420000.00":
+        errors.append(f"[XLSX-MATH] sales_renewal_risk.xlsx mismatch: {len(risk_sales)}, {sales_total}, {sales_ent}")
+
+    # 3. HR
+    hr = read_xlsx_rows(base / "hr_hiring_velocity.xlsx")
+    checked += 1
+    total_roles = sum(int(r["Open_Roles"]) for r in hr)
+    slip_hr = []
+    for r in hr:
+        t, a = Decimal(r["Target_Days_To_Fill"]), Decimal(r["Actual_Days_To_Fill"])
+        pct = ((a - t) / t) * Decimal("100")
+        if pct > Decimal("10"):
+            slip_hr.append((r["Department"], int(r["Open_Roles"]), q2(pct)))
+    flagged_roles = sum(n for _, n, _ in slip_hr)
+    flagged_pct = q2((Decimal(flagged_roles) / Decimal(total_roles)) * Decimal("100"))
+    ex_it = sum(n for dept, n, _ in slip_hr if dept != "IT Service Desk")
+    if total_roles != 50 or flagged_roles != 37 or flagged_pct != "74.00" or ex_it != 27:
+        errors.append(f"[XLSX-MATH] hr_hiring_velocity.xlsx mismatch: {total_roles}, {slip_hr}, {flagged_pct}, {ex_it}")
+
+    # 4. Legal
+    legal = read_xlsx_rows(base / "legal_vendor_compliance.xlsx")
+    checked += 1
+    pool = sum(Decimal(r["Contract_Value_USD"]) for r in legal)
+    breach = [r for r in legal if int(r["Liability_Cap_Months"]) < 12 and int(r["Breach_Notice_Hours"]) > 48]
+    breach_val = sum(Decimal(r["Contract_Value_USD"]) for r in breach)
+    breach_pct = q2((breach_val / pool) * Decimal("100"))
+    high_val = [r["Vendor_Name"] for r in breach if Decimal(r["Contract_Value_USD"]) > Decimal("300000")]
+    if q2(pool) != "1220000.00" or q2(breach_val) != "675000.00" or breach_pct != "55.33" or high_val != ["Summit Cloud"]:
+        errors.append(f"[XLSX-MATH] legal_vendor_compliance.xlsx mismatch: {pool}, {breach_val}, {breach_pct}, {high_val}")
+
+    # 5. IT Ops
+    itops = read_xlsx_rows(base / "it_ops_sla_incidents.xlsx")
+    checked += 1
+    burn = [
+        (r["Ticket_ID"], r["Priority"], q2((Decimal(r["Elapsed_Hours"]) / Decimal(r["SLA_Limit_Hours"])) * Decimal("100")))
+        for r in itops
+    ]
+    flagged_it = [x for x in burn if Decimal(x[2]) >= Decimal("75")]
+    p12 = [x[0] for x in flagged_it if x[1] in {"Priority 1", "Priority 2"}]
+    if len(flagged_it) != 3 or p12 != ["INC-4012", "INC-4019"] or ("INC-4012", "Priority 1", "87.50") not in flagged_it:
+        errors.append(f"[XLSX-MATH] it_ops_sla_incidents.xlsx mismatch: {burn}")
+
+    # Check email hygiene across all 5 workbooks
+    for fn in expected_files:
+        for r in read_xlsx_rows(base / fn):
+            scan_text_content(f"starter_pack/role_workbooks/{fn}", " ".join(r.values()), errors)
+    return checked
+
+
 def main() -> int:
     errors: list[str] = []
     n_text = check_text_files(errors)
@@ -244,6 +364,7 @@ def main() -> int:
     n_zips = check_zips(errors)
     n_pdfs = check_one_page_pdfs(errors)
     n_math = check_variance_script_and_datasets(errors)
+    n_roles = check_role_workbooks(errors)
     if errors:
         print("VERIFICATION FAILED:")
         for err in errors:
@@ -251,7 +372,8 @@ def main() -> int:
         return 1
     print(
         f"VERIFICATION PASSED: {n_text} text files, {n_links} local links, "
-        f"{n_pngs} PNGs, {n_zips} ZIPs, {n_pdfs} 1-page PDFs, {n_math} exact math runs clean."
+        f"{n_pngs} PNGs, {n_zips} ZIPs, {n_pdfs} 1-page PDFs, {n_math} core math runs, "
+        f"{n_roles} role workbooks clean."
     )
     return 0
 

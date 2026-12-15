@@ -18,23 +18,52 @@ The following table helps facilitators choose the right connector module for eac
 | **Module 4: ServiceNow** | IT Operations, Service Desk, Security | Correlate open incidents against runbooks, summarize Service Level Agreement (SLA) risk, and draft ticket updates behind approval gates | GA (per-user OAuth) |
 | **Module 5: Slack** | Cross-functional teams on Slack | Synthesize channel threads with email and docs to track blockers and action items | GA connector (built-in Slack surface targeting Q1 2027, subject to change) |
 | **Module 6: Bring-your-own Custom MCP** | Platform Engineering, Cloud Architects | Connect proprietary internal APIs or Google remote MCP servers (such as Cloud Storage MCP) behind OAuth | Preview |
+| **Module 7: Snowflake MCP and Retail ERP** | Retail, CPG, Supply Chain, Finance Analytics | Query Snowflake-managed MCP servers behind OAuth 2.0 + PKCE, or connect built-in **Oracle NetSuite (GA)**, **Shopify (Preview)**, or SAP and Workday MCP wrappers | Custom MCP Preview; NetSuite GA; Shopify Preview |
 
 
 ## Module 1: BigQuery live data and policy checks
 
 **Best for:** Retail, consumer packaged goods (CPG), Finance, and Operations teams waiting days for analysts to pull numbers into spreadsheets.
 
-### Admin setup (five minutes)
+### Admin setup (five to ten minutes)
 
-1. In Gemini Admin Console, enable the **BigQuery** connector and enter the **Billing Project ID** of the customer Google Cloud project holding the target dataset (your Google-Hosted Project [GHP] does not store warehouse data or run BigQuery jobs). Enable `bigquery.googleapis.com` in that project (`gcloud services enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"`, which activates the managed remote BigQuery MCP endpoint automatically—the older `gcloud beta services mcp enable` command was removed in Google Cloud SDK 581.0.0).
-2. Select **Manage access**, lock down the **Organization** default (`Set all tools = Block` and `Access for new tools = Block`) first, then under **Groups > Workshop User Group** (keeping `Access for new tools = Block`) configure per-tool policies across the nine BigQuery tools (**Cancel Job** defaults to **Block**, alongside **Execute Sql**, **Execute Sql Readonly**, **Get Dataset Info**, **Get Job**, **Get Query Results**, **Get Table Info**, **List Dataset Ids**, and **List Table Ids**). **Mandatory read-only guardrail:** Set **`Execute Sql = Block`** (permitting only **`Execute Sql Readonly`** and metadata read tools) for read-only workshop analytics—leaving `Execute Sql` set to `Ask` allows sticky **`Always allow`** approvals to run data-modifying DDL or DML statements:
+Every Google Cloud configuration below pairs **Option A (Click-through Google Cloud Console)** with **Option B (Command line)** so both console-first IT administrators and automation engineers follow the exact same least-privilege guardrails:
+
+1. **Enable the BigQuery API on the customer Google Cloud project holding the target dataset** (your Google-Hosted Project [GHP] does not store warehouse data or run BigQuery jobs; enabling `bigquery.googleapis.com` activates the managed remote BigQuery MCP endpoint automatically—the older `gcloud beta services mcp enable` command was removed in Google Cloud SDK 581.0.0):
+   * **Option A (Click-through Google Cloud Console):** Select your dedicated pilot Google Cloud project, open **APIs & Services > Library**, search for **BigQuery API**, and select **Enable** (confirm the status displays **API Enabled** and `Service name: bigquery.googleapis.com`).
+   * **Option B (Command line):** Run `gcloud services enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"`.
+
+The following Google Cloud Console **BigQuery API** product details view confirms `bigquery.googleapis.com` is enabled on your pilot project:
+
+![Google Cloud Console BigQuery API product details screen showing API Enabled status and Service name bigquery.googleapis.com](images/41_gcp_bigquery_api_enable.png)
+
+2. **Enable and harden the BigQuery connector in Gemini Admin Console:** Open **Library > Connectors**, enable **BigQuery**, enter your customer Google Cloud **Billing Project ID**, then select **Manage access**. Lock down the **Organization** default (`Set all tools = Block` and `Access for new tools = Block`) first, then under **Groups > Workshop User Group** (keeping `Access for new tools = Block`) configure per-tool policies across the nine BigQuery tools (**Cancel Job** defaults to **Block**, alongside **Execute Sql**, **Execute Sql Readonly**, **Get Dataset Info**, **Get Job**, **Get Query Results**, **Get Table Info**, **List Dataset Ids**, and **List Table Ids**). **Mandatory read-only guardrail:** Set **`Execute Sql = Block`** (permitting only **`Execute Sql Readonly`** and metadata read tools) for read-only workshop analytics—leaving `Execute Sql` set to `Ask` allows sticky **`Always allow`** approvals to run data-modifying DDL or DML statements:
 
 ![Gemini Admin Console BigQuery access modal showing Organization and group scoping options and all nine BigQuery tools with Cancel Job blocked and per-tool Allow, Allow if safe, Ask, and Block controls](images/30_gac_bigquery_manage_access.png)
 
-3. Grant workshop attendees least-privilege Identity and Access Management (IAM) roles (using `group:<email>` for Cloud Identity, or `principalSet://iam.googleapis.com/locations/global/workforcePools/<POOL_ID>/group/<ENTRA_GROUP_OBJECT_ID_GUID>` for Workforce Identity Federation [WIF]—always use the Entra Group Object ID GUID rather than a display name):
-   * **Project level:** `roles/bigquery.jobUser`, `roles/mcp.toolUser`, and `roles/serviceusage.serviceUsageConsumer`.
-   * **Dataset level only (never project-wide):** Grant `roles/bigquery.dataViewer` strictly on your target workshop dataset so attendees cannot read unrelated warehouse tables. Use ``GRANT `roles/bigquery.dataViewer` ON SCHEMA ...`` for Cloud Identity groups, or use BigQuery **Sharing > Permissions** or `bq update --source` for WIF `principalSet://...` principals (BigQuery SQL `GRANT` does not accept `principalSet://` identifiers).
-4. Synthetic dataset and mandatory cloud financial operations (FinOps) guardrail: run `starter_pack/setup_bigquery_demo.sql` strictly in a **dedicated, isolated pilot project** (never a shared production project running extract, transform, and load [ETL] or business intelligence [BI] service accounts). The script copies Google's public `bigquery-public-data.thelook_ecommerce` tables with 30-day table auto-expiration, `--location=US`, time-bounded IAM expiry conditions, commented-out Track A `GRANT` instructions, and full teardown commands. Have an admin holding `roles/servicemanagement.quotaAdmin` cap BigQuery **Query usage per day per user** (`QueryUsagePerUserPerDay`) at 50 GB in Google Cloud Console under **IAM & Admin > Quotas & System Limits**.
+3. **Grant minimal project-level Identity and Access Management (IAM) roles with a time-bounded expiry condition** (use `group:<email>` for Cloud Identity, or `principalSet://iam.googleapis.com/locations/global/workforcePools/<POOL_ID>/group/<ENTRA_GROUP_OBJECT_ID_GUID>` for Workforce Identity Federation [WIF]—always use the Entra Group Object ID GUID rather than a display name):
+   * **Option A (Click-through Google Cloud Console):** Open **IAM & Admin > IAM**, select **+ Grant access**, paste your Cloud Identity group or WIF `principalSet://` under **New principals**, assign the three minimal project-level roles (**BigQuery Job User** [`roles/bigquery.jobUser`], **MCP Tool User** [`roles/mcp.toolUser`], and **Service Usage Consumer** [`roles/serviceusage.serviceUsageConsumer`]), select **+ Add IAM condition** to set a temporary expiry timestamp (for example, seven days after the workshop), and select **Save**.
+   * **Option B (Command line):** Run the time-bounded `gcloud projects add-iam-policy-binding ... --condition="expression=request.time < timestamp(...)"` commands provided in `starter_pack/setup_bigquery_demo.sql`.
+
+The following Google Cloud Console **Grant access** drawer highlights **Add principals**, **Assign roles**, and **+ Add IAM condition** on your pilot project:
+
+![Google Cloud Console IAM Grant access drawer for a pilot project showing New principals input, Select a role dropdown, Add IAM condition link, and Save button](images/42_gcp_iam_grant_condition.png)
+
+4. **Grant dataset-level read access strictly on your target workshop dataset (never project-wide):** Restrict `roles/bigquery.dataViewer` strictly to your pilot dataset so attendees cannot read unrelated warehouse tables:
+   * **Option A (Click-through BigQuery Studio — works for both Cloud Identity and WIF):** Open **BigQuery Studio**, select your workshop dataset, select **+ Share > Manage permissions**, select **+ Add principal**, enter your Cloud Identity group email or WIF `principalSet://` identifier, assign **BigQuery Data Viewer** (`roles/bigquery.dataViewer`), and select **Save**.
+   * **Option B (Command line or SQL):** Run ``GRANT `roles/bigquery.dataViewer` ON SCHEMA `your_project.your_dataset` TO "group:workshop-users@example.com";`` for Cloud Identity groups, or run `bq update --source` for WIF `principalSet://...` principals (BigQuery SQL `GRANT` does not accept `principalSet://` identifiers).
+
+The following BigQuery Studio **Share permissions** drawer shows **+ Add principal** and dataset-scoped role groups including **BigQuery Data Viewer**:
+
+![Google Cloud Console BigQuery Studio Share permissions drawer showing Add principal button, Show inherited roles toggle, and BigQuery Data Viewer role group](images/43_gcp_bq_dataset_sharing.png)
+
+5. **Stage the synthetic dataset and enforce a mandatory 50 GB/day per-user quota cap:** Run `starter_pack/setup_bigquery_demo.sql` strictly in a **dedicated, isolated pilot project** (never a shared production project running extract, transform, and load [ETL] or business intelligence [BI] service accounts). The script copies Google's public `bigquery-public-data.thelook_ecommerce` tables with 30-day table auto-expiration, `--location=US`, time-bounded IAM expiry conditions, commented-out Track A `GRANT` instructions, and full teardown commands. Then have an admin holding `roles/servicemanagement.quotaAdmin` cap BigQuery **Query usage per day per user** (`QueryUsagePerUserPerDay`) at 50 GB:
+   * **Option A (Click-through Google Cloud Console):** Open **IAM & Admin > Quotas & System Limits**, type `Query usage per day per user` in the **Filter** bar, select **More actions (`⋮`) > Edit quota** on the **BigQuery API** row, set the new limit to `50` GB (51,200 MB), and submit.
+   * **Option B (Command line):** Apply a consumer quota override via `gcloud alpha services quota update --service=bigquery.googleapis.com --consumer="projects/$BILLING_PROJECT_ID" --metric="bigquery.googleapis.com/quota/query/usage" --unit="1/d/{project}/{user}" --value=51200 --force`.
+
+The following Google Cloud Console **Quotas & System Limits** screen shows the **BigQuery API** `Query usage per day per user` row filtered and ready for a 50 GB cap:
+
+![Google Cloud Console IAM and Admin Quotas and System Limits table filtered to Query usage per day per user showing BigQuery API Quota Unlimited and Adjustable Yes](images/44_gcp_bq_quota_cap.png)
 
 ### End-user hands-on exercise (20 minutes)
 
@@ -135,14 +164,23 @@ The following table helps facilitators choose the right connector module for eac
 
 ### Admin setup (10 minutes, using Google Cloud Storage remote MCP)
 
-1. In a customer Google Cloud project (not the GHP), enable `storage.googleapis.com` (`gcloud services enable storage.googleapis.com --project="$PILOT_PROJECT_ID"`, which activates the managed remote Cloud Storage MCP endpoint automatically). Create a dedicated pilot bucket containing one synthetic test policy file.
-2. Grant workshop attendees least-privilege IAM roles (never grant project-wide `roles/storage.admin` for read-only demos):
-   * **Bucket level only:** Grant `roles/storage.objectViewer` strictly on your dedicated workshop bucket (`gs://<WORKSHOP_BUCKET>`).
-   * **Project level:** Grant `roles/mcp.toolUser` and `roles/serviceusage.serviceUsageConsumer` (plus an optional custom role with strictly `storage.buckets.list` and `storage.buckets.get` only if attendees need to enumerate project buckets).
-3. Create an OAuth 2.0 Web Application client matching your identity model:
-   * **Google Workspace or Cloud Identity accounts:** Under **Google Auth Platform > Clients**, create an **Internal** OAuth 2.0 Web Application client with Authorized Redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect` (note: Google Auth Platform OAuth authenticates Google Accounts, not pure Entra ID or Okta WIF-only principals without Google accounts).
+Every Cloud Storage and OAuth setup step below pairs **Option A (Click-through Google Cloud Console)** with **Option B (Command line)**:
+
+1. **Enable the Cloud Storage API and stage one synthetic pilot bucket** in a customer Google Cloud project (not the GHP; enabling `storage.googleapis.com` activates the managed remote Cloud Storage MCP endpoint automatically):
+   * **Option A (Click-through Google Cloud Console):** Open **APIs & Services > Library**, search for **Cloud Storage API** (`storage.googleapis.com`), and select **Enable**. Then open **Cloud Storage > Buckets > + Create** to create a dedicated pilot bucket and upload one synthetic policy file (`customer_escalation_sla_policy.md` from `starter_pack/migration_samples/`).
+   * **Option B (Command line):** Run `gcloud services enable storage.googleapis.com --project="$PILOT_PROJECT_ID"`, `gcloud storage buckets create "gs://$WORKSHOP_BUCKET" --project="$PILOT_PROJECT_ID" --location=US`, and `gcloud storage cp starter_pack/migration_samples/customer_escalation_sla_policy.md "gs://$WORKSHOP_BUCKET/"`.
+2. **Grant workshop attendees least-privilege IAM roles** (never grant project-wide `roles/storage.admin` for read-only demos):
+   * **Option A (Click-through Google Cloud Console):** Open **Cloud Storage > Buckets**, select your pilot bucket, open the **Permissions** tab, select **+ Grant access**, and assign **Storage Object Viewer** (`roles/storage.objectViewer`) strictly on `gs://<WORKSHOP_BUCKET>`. Then open **IAM & Admin > IAM > + Grant access** on the project to assign **MCP Tool User** (`roles/mcp.toolUser`) and **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`) with a time-bounded expiry condition (plus an optional custom role with strictly `storage.buckets.list` and `storage.buckets.get` only if attendees need to enumerate project buckets).
+   * **Option B (Command line):** Run `gcloud storage buckets add-iam-policy-binding "gs://$WORKSHOP_BUCKET" --member="group:<email>" --role="roles/storage.objectViewer"` plus `gcloud projects add-iam-policy-binding` for `roles/mcp.toolUser` and `roles/serviceusage.serviceUsageConsumer`.
+3. **Create an OAuth 2.0 Web Application client matching your identity model:**
+   * **Google Workspace or Cloud Identity accounts (Click-through Google Cloud Console):** Open **Google Auth Platform > Clients > + Create client**, select **Application type: Web application**, enter a descriptive **Name**, add Authorized Redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`, optionally review **Use this client for an AI-powered agent**, and select **Create** (note: Google Auth Platform OAuth authenticates Google Accounts, not pure Entra ID or Okta WIF-only principals without Google accounts).
    * **Pure Microsoft Entra ID or Okta WIF shops (no Google accounts):** Use a custom MCP server hosted on Cloud Run or Google Kubernetes Engine (GKE) configured with an **Entra ID or Okta OAuth 2.0 App Registration** (redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`) that exchanges user tokens via Security Token Service (STS) and WIF—or test Google Cloud Storage remote MCP with a Cloud Identity pilot account.
-4. In Gemini Admin Console (**Library > Connectors**), select **+ Add MCP Server** and register the **Custom MCP server** (`https://storage.googleapis.com/storage/mcp`) with **Authentication: OAuth 2.0** (never register internal servers with **None**), your vaulted OAuth Client ID and Secret (rotate or revoke pilot secrets after the workshop), **Enable PKCE Support** checked, **Use HTTP Basic Authentication** unchecked, read-only scope `https://www.googleapis.com/auth/devstorage.read_only`, Authorization URL `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`, and Token URL `https://oauth2.googleapis.com/token`. Under **Skills (Optional)**, admins can attach up to five reviewed `.zip` Skills (up to 500 KiB each) telling Gemini how to shape arguments for the connector (apply IT prompt and code review before attaching connector-wide Skills). Under **Manage access**, enforce a strict **deny-by-default allowlist**: set **Organization** defaults to **`Set all tools = Block`** and **`Access for new tools = Block`**, then under **Groups > Workshop User Group** start from **`Set all tools = Block`** and **`Access for new tools = Block`** and explicitly allow only read tools (`read_object`, `list_objects`, and `get_object_metadata`) so all write and delete tools remain **`Block`**, then wait 10 minutes before testing:
+
+The following Google Cloud Console **Google Auth Platform > Clients > Create OAuth client ID** screen shows the **Web application** type, **Authorized redirect URIs**, and the **Use this client for an AI-powered agent** option:
+
+![Google Cloud Console Google Auth Platform Create OAuth client ID form showing Application type Web application, Authorized redirect URIs Add URI button, Use this client for an AI-powered agent checkbox, and Create button](images/45_gcp_auth_platform_oauth.png)
+
+4. **Register and lock down the Custom MCP server in Gemini Admin Console:** Open **Library > Connectors**, select **+ Add MCP Server**, and register `https://storage.googleapis.com/storage/mcp` with **Authentication: OAuth 2.0** (never register internal servers with **None**), your vaulted OAuth Client ID and Secret (rotate or revoke pilot secrets after the workshop), **Enable PKCE Support** checked, **Use HTTP Basic Authentication** unchecked, read-only scope `https://www.googleapis.com/auth/devstorage.read_only`, Authorization URL `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`, and Token URL `https://oauth2.googleapis.com/token`. Under **Skills (Optional)**, admins can attach up to five reviewed `.zip` Skills (up to 500 KiB each) telling Gemini how to shape arguments for the connector (apply IT prompt and code review before attaching connector-wide Skills). Under **Manage access**, enforce a strict **deny-by-default allowlist**: set **Organization** defaults to **`Set all tools = Block`** and **`Access for new tools = Block`**, then under **Groups > Workshop User Group** start from **`Set all tools = Block`** and **`Access for new tools = Block`** and explicitly allow only read tools (`read_object`, `list_objects`, and `get_object_metadata`) so all write and delete tools remain **`Block`**, then wait 10 minutes before testing:
 
 ![Gemini Admin Console Add MCP server modal showing Name, Server URL, None and OAuth 2.0 authentication options, and optional Skill archive upload](images/11_gac_add_mcp_server.png)
 
@@ -156,6 +194,84 @@ The following table helps facilitators choose the right connector module for eac
 * Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms). Cloud Storage remote MCP `read_object` enforces an 8 MiB per-object read limit.
 * If the first Cloud Storage MCP call returns a transient token-delegation error immediately after connecting, start a new task and retry.
 * **VPC-SC, inbound hardening, and static egress:** If your pilot project uses VPC Service Controls, configure a VPC-SC ingress policy for `storage.googleapis.com` MCP calls (or use a non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**). Gemini does not yet offer a static outbound IP for Agent Gateway; for custom MCP servers hosted on Cloud Run or GKE, enforce inbound OAuth 2.0 or OpenID Connect (OIDC) JSON Web Token (JWT) validation (verifying `iss`, `aud`, `exp`, and scopes), front endpoints with Cloud Armor Web Application Firewall (WAF) rules, apply strict outbound anti-server-side request forgery (SSRF) allowlists, and route egress to private downstream APIs via Direct Virtual Private Cloud (VPC) Egress and Cloud Network Address Translation (NAT), Cloud Virtual Private Network (VPN), or Cloud Interconnect.
+
+
+## Module 7: Snowflake-managed MCP server and Retail ERP systems
+
+**Best for:** Retail, consumer packaged goods (CPG), merchandising, supply chain, and finance teams whose core operational tables live in **Snowflake**, **Oracle NetSuite**, **Shopify**, **SAP S/4HANA**, or **Workday**.
+
+As of December 15, 2026, Gemini Admin Console includes built-in connectors for **Oracle NetSuite (GA, 30 actions)** and **Shopify (Preview, 37 actions)** alongside **Looker** and **Knowledge Catalog (Preview, 16 actions)**, while **Snowflake** connects cleanly without data replication through a **Snowflake-managed MCP server** registered under Gemini Admin Console **+ Add MCP Server (Custom MCP Preview)**.
+
+### Admin setup (10 minutes, using Snowflake-managed MCP)
+
+Pair **Option A (Click-through Snowsight and Gemini Admin Console)** with **Option B (Snowflake SQL CLI)** to expose strictly read-only curated views over OAuth 2.0 with PKCE:
+
+1. **Create a read-only Snowflake-managed MCP server and OAuth 2.0 security integration** in a dedicated non-production Snowflake database and schema (never bind write-enabled SQL tools to a Day 2 pilot):
+   * **Option A (Click-through Snowsight):** Sign in to **Snowsight** as a Snowflake administrator, open **Projects > Worksheets > + SQL Worksheet**, select your pilot role, warehouse, database, and schema in the worksheet header, and run the two read-only DDL statements below. Confirm the new MCP server and OAuth integration appear under **Data > Databases** and **Admin > Security**.
+   * **Option B (Snowflake SQL CLI — `snow sql` or Snowsight SQL):**
+
+```sql
+-- 1. Create a Snowflake OAuth 2.0 + PKCE security integration for Gemini Agent Gateway
+CREATE OR REPLACE SECURITY INTEGRATION gemini_mcp_oauth
+  TYPE = OAUTH
+  OAUTH_CLIENT = CUSTOM
+  ENABLED = TRUE
+  OAUTH_CLIENT_TYPE = 'CONFIDENTIAL'
+  OAUTH_REDIRECT_URI = 'https://vertexaisearch.cloud.google.com/oauth-redirect'
+  OAUTH_ENFORCE_PKCE = TRUE
+  OAUTH_ALLOW_NON_TLS_REDIRECT_URI = FALSE
+  OAUTH_ISSUE_REFRESH_TOKENS = TRUE
+  OAUTH_REFRESH_TOKEN_VALIDITY = 86400;
+
+-- Retrieve Client ID and Client Secret (vault securely; rotate after pilot)
+SELECT SYSTEM$SHOW_OAUTH_CLIENT_SECRETS('GEMINI_MCP_OAUTH');
+
+-- 2. Create a read-only Snowflake-managed MCP server scoped to curated pilot views
+CREATE OR REPLACE MCP SERVER pilot_db.retail_analytics.merchandising_mcp
+  FROM SPECIFICATION $$
+    tools:
+      - name: "run-readonly-sql"
+        type: "SYSTEM_EXECUTE_SQL"
+        description: "Run read-only analytical SQL queries against approved pilot retail views."
+        read_only: true
+  $$;
+
+-- 3. Grant least-privilege Snowflake RBAC strictly to your pilot role
+GRANT USAGE ON DATABASE pilot_db TO ROLE gemini_pilot_reader;
+GRANT USAGE ON SCHEMA pilot_db.retail_analytics TO ROLE gemini_pilot_reader;
+GRANT USAGE ON WAREHOUSE pilot_xs_wh TO ROLE gemini_pilot_reader;
+GRANT SELECT ON ALL VIEWS IN SCHEMA pilot_db.retail_analytics TO ROLE gemini_pilot_reader;
+GRANT USAGE ON MCP SERVER pilot_db.retail_analytics.merchandising_mcp TO ROLE gemini_pilot_reader;
+```
+
+2. **Register and lock down the Snowflake MCP server in Gemini Admin Console (Click-through):**
+   * Open [Gemini Admin Console](https://gemini.admin.google.com) under **Library > Connectors** and select **+ Add MCP Server**.
+   * Enter **Server URL** using hyphens (never underscores) in your Snowflake account hostname: `https://<account-url>/api/v2/databases/<database>/schemas/<schema>/mcp-servers/<server_name>`.
+   * Select **Authentication: OAuth 2.0**, enter the vaulted **Client ID** and **Client Secret**, check **Enable PKCE Support**, uncheck **Use HTTP Basic Authentication**, enter your Snowflake Authorization URL (`https://<account-url>/oauth/authorize`), Token URL (`https://<account-url>/oauth/token-request`), and least-privilege role scope (`session:role:GEMINI_PILOT_READER`), and save.
+   * Open **Manage access**, enforce **`Organization: Set all tools = Block`** and **`Access for new tools = Block`** first, then under **Groups > Workshop User Group** explicitly allow only `run-readonly-sql` (keeping `Access for new tools = Block`), and wait 10 minutes before testing.
+
+### End-user hands-on exercise (20 minutes)
+
+1. Open **Customize > Connectors**, select **Connect** on your registered **Snowflake Merchandising MCP** connector, and complete per-user Snowflake OAuth sign-in.
+2. **Cross-cloud retail synthesis prompt:**
+   `Query our connected Snowflake pilot views for the top five product categories with the highest week-over-week margin erosion or stockout rate, cross-reference those findings against our merchandising and vendor SLA policy in Drive or OneDrive, and build an executive briefing table with a one-page interactive HTML summary dashboard.`
+3. **Save as a reusable Skill:** Prompt Gemini to package this Snowflake-plus-Policy check as a reusable Skill so category managers can re-run it weekly without writing SQL.
+
+### Retail and ERP companion patterns (NetSuite, Shopify, SAP, and Workday)
+
+Use the following reference table when extending Day 2A beyond Snowflake into commercial retail or enterprise resource planning (ERP) systems:
+
+| Enterprise system | Integration pattern (December 2026) | Recommended pilot governance |
+| :--- | :--- | :--- |
+| **Oracle NetSuite** | Built-in **Oracle NetSuite** connector (**GA**, 30 actions) in Gemini Admin Console **Library > Connectors** | Target a NetSuite Sandbox account, set **Organization = Block** and **Access for new tools = Block**, allow read tools (`Search`, `Get`), gate record updates with **`Ask`**, and block deletes |
+| **Shopify** | Built-in **Shopify** connector (**Preview**, 37 actions) in Gemini Admin Console **Library > Connectors** | Target a Shopify development or staging store, enforce deny-by-default tool scoping, and keep order-fulfillment, refund, and inventory-mutation actions set to **`Block`** during initial pilots |
+| **SAP S/4HANA** | **Custom MCP (Preview)** wrapper on Cloud Run calling SAP OData APIs (or SAP Integration Suite) via per-user OAuth 2.0 + PKCE | Validate inbound JWTs, enforce SAP user-level authorization checks, expose strictly read-only order and inventory tools first, and route private egress via Direct VPC Egress and Cloud VPN or Interconnect |
+| **Workday** | **Custom MCP (Preview)** wrapper on Cloud Run calling Workday REST or RaaS APIs via Workday API Client (**Authorization Code** grant + PKCE) | Restrict initial scopes strictly to non-sensitive directory, time-off, or learning endpoints; keep compensation and payroll data out of December Global pilots until regional residency and compliance milestones land |
+
+**Known watch-outs:**
+* Snowflake OAuth rejects underscores in account hostnames during TLS and redirect validation—always use hyphenated Snowflake account URLs (`orgname-accountname.snowflakecomputing.com`).
+* Snowflake network policies that restrict sign-in strictly to corporate IP ranges block Agent Gateway's dynamic egress IPs; test inside an isolated non-production Snowflake pilot account rather than loosening production Snowflake network policies.
+* Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms); wait 10 minutes after saving or modifying a Custom MCP registration before testing.
 
 
 ## Technical addendum: Code-backed Skills and automation internals
