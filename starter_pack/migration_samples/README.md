@@ -4,10 +4,10 @@
 
 ## How to open sample files on Windows or Mac
 
-If double-clicking a `.md`, `.yaml`, or `.json` file prompts you to choose an app:
+If opening a `.md`, `.yaml`, `.json`, or `.html` file prompts you to choose an app—or if you want to copy text from an `.html` file without opening it as a web page:
 
-* **Windows:** Right-click the file, select **Open with**, and choose **Notepad** (then press `Ctrl+A` and `Ctrl+C` to copy).
-* **Mac:** Right-click the file, select **Open With**, and choose **TextEdit** (then press `Cmd+A` and `Cmd+C` to copy).
+* **Windows:** Open the context menu on the file, select **Open with**, and choose **Notepad** (then press `Ctrl+A` and `Ctrl+C` to copy). **Do not open `.html` files directly in a web browser**, and **do not unzip `.zip` archives** (on Windows, never select **Extract All** before uploading a `.zip` Skill to Gemini).
+* **Mac:** Open the context menu on the file, select **Open With**, and choose **TextEdit** (then press `Cmd+A` and `Cmd+C` to copy). Keep `.zip` files compressed when uploading them into Gemini.
 
 ## Files in this folder
 
@@ -22,7 +22,7 @@ Use the table below to find the right practice file for each Day 2 exercise:
 | `claude_artifact_sample.html` | Day 2B Step 4 | Converting an interactive HTML artifact into a styled Gemini Canvas web app |
 | `claude_scheduled_task_sample.md` | Day 2B Step 5 | Recreating a recurring Monday schedule prompt in Gemini **Scheduled** |
 | `glean_auto_mode_sample.zip` (`spec.yaml` and `instructions.md`) | Day 2C Exercise 1 | Converting a Glean Auto mode agent export into an active Gemini Skill |
-| `glean_workflow_sample.json` | Day 2C Exercise 2 | Converting a Glean Workflow mode JSON (input form, branch, redacted email and URL, and Wave 3 OpenAPI action) |
+| `glean_workflow_sample.json` | Day 2C Exercise 2 | Converting a Glean Workflow mode export (input form, branch, redacted email and URL, and an external API step for IT review) |
 | `customer_escalation_sla_policy.md` | Day 2C Exercise 2 and 3 | Plain-text twin of `starter_pack/customer_escalation_sla_policy.pdf` for copy-paste or OneDrive use |
 | `chatgpt_custom_gpt_sample.md` | Day 2D Exercise 1 | Scrubbing exported ChatGPT Memory and converting a Custom GPT or Plugin into a Gemini Skill |
-| `m365_copilot_declarative_agent_sample.json` | Day 2D Exercise 2 | Converting a Microsoft 365 Copilot `declarativeAgent.json` v1.4 manifest into a Gemini Skill and Admin follow-up table |
+| `m365_copilot_declarative_agent_sample.json` | Day 2D Exercise 2 | Converting a Microsoft 365 Copilot agent export file (`declarativeAgent.json`) into a Gemini Skill and Admin follow-up table |

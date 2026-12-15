@@ -2,16 +2,19 @@
 -- Gemini Day 1 Value Workshop — Optional BigQuery Demo Dataset Setup (Day 2A, Module 1)
 -- ============================================================================
 -- Creates a least-privilege pilot dataset copying Google's public
--- `bigquery-public-data.thelook_ecommerce` retail tables into your customer
--- billing project with a 30-day automatic table expiration TTL.
+-- `bigquery-public-data.thelook_ecommerce` retail tables into a DEDICATED,
+-- ISOLATED pilot Google Cloud project (never a shared production project) with
+-- a 30-day automatic table expiration TTL and time-bounded IAM bindings.
 --
 -- STEP 1 (Admin bash): Enable the BigQuery API (enabling bigquery.googleapis.com
 -- automatically activates the managed remote MCP endpoint; the older
 -- `gcloud beta services mcp enable` command was removed in Cloud SDK 581.0.0)
--- and grant the three minimal PROJECT-LEVEL roles (never grant dataViewer at
--- project scope!).
+-- and grant the three minimal PROJECT-LEVEL roles with a time-bounded expiry
+-- condition (never grant dataViewer at project scope, and never use a permanent
+-- `--condition=None` binding for a temporary pilot!).
 --
---   export BILLING_PROJECT_ID="your-gcp-project-id"
+--   export BILLING_PROJECT_ID="your-dedicated-pilot-gcp-project-id"
+--   export PILOT_EXPIRY_UTC="2027-01-15T00:00:00Z"  # Adjust to pilot end date
 --   # Track A (Google Workspace / Cloud Identity group):
 --   export MEMBER="group:gemini-workshop@example.com"
 --   # Track B (Workforce Identity Federation — Entra ID / Okta):
@@ -21,7 +24,8 @@
 --   gcloud services enable bigquery.googleapis.com --project="$BILLING_PROJECT_ID"
 --   for ROLE in roles/bigquery.jobUser roles/mcp.toolUser roles/serviceusage.serviceUsageConsumer; do
 --     gcloud projects add-iam-policy-binding "$BILLING_PROJECT_ID" \
---       --member="$MEMBER" --role="$ROLE" --condition=None
+--       --member="$MEMBER" --role="$ROLE" \
+--       --condition="expression=request.time < timestamp('${PILOT_EXPIRY_UTC}'),title=workshop-pilot-expiry,description=Auto-expires temporary Gemini workshop pilot BigQuery access"
 --   done
 --
 -- STEP 2 (Run this SQL script): Replace `your-gcp-project-id` and group email
@@ -39,18 +43,20 @@
 --     bq update --source ds_updated.json "${BILLING_PROJECT_ID}:workshop_retail_demo"
 --     rm -f ds.json ds_updated.json
 --
--- STEP 4 (Optional FinOps guardrail — dedicated pilot project ONLY):
+-- STEP 4 (MANDATORY FinOps guardrail — dedicated isolated pilot project ONLY):
 -- In Google Cloud Console under IAM & Admin > Quotas & System Limits (requires
--- roles/servicemanagement.quotaAdmin), set BigQuery "Query usage per day per user"
--- (metric: QueryUsagePerUserPerDay) to 50 GB. WARNING: This quota applies to EVERY
--- user AND service account in the project—never apply a low cap to a shared
--- production project running ETL or BI pipelines.
+-- roles/servicemanagement.quotaAdmin), cap BigQuery "Query usage per day per
+-- user" (metric: QueryUsagePerUserPerDay) at 50 GB in your dedicated pilot
+-- project. WARNING: This quota applies to EVERY user AND service account in
+-- the project—always isolate workshop pilots in a dedicated project and never
+-- apply a low cap to a shared production project running ETL or BI pipelines.
 --
 -- STEP 5 (Post-workshop full teardown):
 --   bq rm -r -f -d "${BILLING_PROJECT_ID}:workshop_retail_demo"
 --   for ROLE in roles/bigquery.jobUser roles/mcp.toolUser roles/serviceusage.serviceUsageConsumer; do
 --     gcloud projects remove-iam-policy-binding "$BILLING_PROJECT_ID" \
---       --member="$MEMBER" --role="$ROLE"
+--       --member="$MEMBER" --role="$ROLE" \
+--       --condition="expression=request.time < timestamp('${PILOT_EXPIRY_UTC}'),title=workshop-pilot-expiry,description=Auto-expires temporary Gemini workshop pilot BigQuery access"
 --   done
 -- ============================================================================
 
@@ -65,11 +71,14 @@ OPTIONS(
 ALTER SCHEMA `your-gcp-project-id.workshop_retail_demo`
 SET OPTIONS(default_table_expiration_days = 30);
 
--- Least-privilege DATASET-LEVEL read access for Cloud Identity groups (Track A).
--- Track B (Workforce Identity Federation): comment out this GRANT and follow STEP 3 above.
-GRANT `roles/bigquery.dataViewer`
-ON SCHEMA `your-gcp-project-id.workshop_retail_demo`
-TO "group:gemini-workshop@example.com";
+-- Least-privilege DATASET-LEVEL read access:
+-- Track A (Cloud Identity group): Uncomment the three lines below and replace
+-- BOTH `your-gcp-project-id` and `gemini-workshop@example.com` with your real
+-- dedicated pilot project ID and Workshop User Group email.
+-- Track B (Workforce Identity Federation): Leave commented out and run STEP 3 above.
+-- GRANT `roles/bigquery.dataViewer`
+-- ON SCHEMA `your-gcp-project-id.workshop_retail_demo`
+-- TO "group:gemini-workshop@example.com";
 
 CREATE OR REPLACE TABLE `your-gcp-project-id.workshop_retail_demo.orders` AS
 SELECT * FROM `bigquery-public-data.thelook_ecommerce.orders`;
