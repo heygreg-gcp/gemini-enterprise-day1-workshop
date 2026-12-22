@@ -2,8 +2,8 @@
 
 **Audience:** Business users, knowledge workers, analysts, and team leads (zero coding required)
 **Duration:** 105 minutes guided core labs (Labs 0 to 3, a 10-minute break, then Labs 4 to 6), plus 25 minutes for Gemini Notebook (15 minutes) and Lab 7 cleanup plus ongoing support (10 minutes)
-**Where to work:** Gemini on web (use the exact company sign-in link shared by your IT team or posted in the workshop chat—do not type a shortened address like `enterprise.gemini.google.com` without your company ID path, which displays a Page Not Found error)
-**Last updated:** December 15, 2026
+**Where to work:** Gemini on web (use the exact company sign-in link shared by your IT team or posted in the workshop chat—do not type a shortened address like `enterprise.gemini.google.com` without your company ID path, which displays a Page Not Found error. If multiple Google accounts share one browser profile, use the matching account slot such as `?authuser=N` or a clean work profile to avoid HTTP 404 errors)
+**Last updated:** December 22, 2026
 
 ## Before you start: practice files and quick troubleshooting
 
@@ -51,9 +51,10 @@ Every core lab supports two universal workplace environments, plus a zero-connec
 
 Follow these steps to connect and verify your workspace:
 
-1. Open your company's exact Gemini sign-in link in a Chrome or Edge for Business window signed in only to your work account (mixing personal and work accounts in one browser profile can trigger workspace errors). Use Gemini on web, not the desktop app.
-2. In the main navigation menu, select **Customize > Connectors**.
-3. Connect your base suite:
+1. Open your company's exact Gemini sign-in link in a Chrome or Edge for Business window signed in only to your work account (mixing personal and work accounts in one browser profile can trigger HTTP 404 `Page not found` errors unless you open the matching `?authuser=N` account slot). Use Gemini on web, not the desktop app.
+2. **Complete the first-time onboarding wizard (new users):** When signing in for the first time, select **Get started**, choose your department and role, review **Connected by default** (BigQuery and seven Google Workspace apps), optionally connect **Microsoft 365** under **More apps** on Track B, and continue to **Go to Gemini**.
+3. In the main navigation menu, select **Customize > Connectors**.
+4. Connect your base suite:
    * **Track A (Google Workspace):** Confirm **Google Drive**, **Google Docs**, **Google Sheets**, **Google Slides**, **Gmail**, **Google Calendar**, and **Google Chat** appear as **Connected** (on Google Workspace accounts they connect automatically).
    * **Track B (Microsoft 365):** Select **Connect** on **Microsoft 365** and complete your normal Microsoft work sign-in to authorize Outlook, Calendar, OneDrive, SharePoint, and Teams. *(Tip for brand-new test accounts: if OneDrive reports `mysite not found`, open OneDrive once in a separate browser tab for 30 seconds to initialize it.)*
    * **Fallback (No Connectors Yet):** Start a **New** task, select the **+** button in the prompt bar, and confirm both **Web Search** and **Upload files** are available (test-attach `variance_sample.xlsx` or one PDF from `starter_pack/` so any corporate upload block surfaces immediately).
@@ -121,7 +122,7 @@ Hi Gemini. I am [Your Name], [Your Role] on the [Your Team] team, reporting to [
 4. Keep executive summaries to five bullets or fewer.
 ```
 
-4. Verify what Gemini recorded by asking: `What do you know about my role and how I prefer my reports formatted?`
+4. Verify what Gemini recorded by asking: `What do you know about my role and how I prefer my reports formatted?` *(Note: Saving standing preferences to Memory can trigger a diff-style **Not now / Allow** approval card showing the model-provided reason even when connector defaults are set to Allow. Review the proposed line and select **Allow**.)*
 5. Update one preference in plain English: `Change of plan: keep executive summaries to three bullets maximum instead of five.` Notice the **Memory updated** label attached to Gemini's reply, which expands to show your updated preference file.
 6. Open **Customize > Memory > Memory logs** and verify that your updated three-bullet rule appears in your preference file:
 
@@ -160,7 +161,7 @@ Follow these steps to execute and steer a background task (pick a **non-sensitiv
 3. **Steer the task live:** Send a follow-up steering instruction in the same task (it is completely fine if Gemini already finished Step 1 while you checked Connectors—just send this follow-up in the same conversation):
    `Add a short "Open Questions for Stakeholders" section with three concrete questions tied directly to the risks you found, and update the draft document.`
 4. **Find your Task ID for IT support:** After Gemini's completed response, select **More actions (`...`) > Show diagnostic info**. Review the **Task state**, **Task ID**, **Agent ID**, and **Project number**, and note the **Copy info** button for support escalations.
-5. Select **Open** on the generated document card inside Gemini's reply to inspect it side-by-side in **Canvas** (use **Open in new tab** or **Close canvas** as needed), download any `.docx` or HTML deliverables, and verify your email sits unsent (**Track A and Track B:** open your Gmail or Outlook **Drafts** folder; **Fallback:** inspect the `UNSENT DRAFT` block in chat).
+5. Select **Open** on the generated document card inside Gemini's reply to inspect it side-by-side in **Canvas** (**Track A:** opens as a live editable Google Doc saved inside your `My Drive` alongside an auto-created `Agents` folder; **Track B:** opens as a Word `.docx` preview with inline annotation comments—select **Open in new tab** or **Close canvas** as needed), download any `.docx` or HTML deliverables, and verify your email sits unsent (**Track A and Track B:** open your Gmail or Outlook **Drafts** folder; **Fallback:** inspect the `UNSENT DRAFT` block in chat). **Attachment note (Track B):** Session-generated files live in an isolated `/workspace/deliverables/` workspace that does not carry across separate tasks; if you attach a file to an email draft in a later task, store it in OneDrive or SharePoint or re-upload it.
 
 **Checkpoint:** Your finished deliverable applies your Lab 1 Memory preferences (table before prose, three-bullet summary), cites real source files or messages (or your two uploaded PDFs and Web Search sources on Fallback), survived leaving the task mid-run, and left your summary email strictly unsent.
 
@@ -178,7 +179,7 @@ Complete these steps to extract, edit, run, and share your custom Skill:
 Turn the exact workflow we just completed into a reusable skill named "exec-meeting-prep". It should take a meeting name or topic as an optional input (defaulting to my next priority meeting), gather context across my connected email, chat, calendar, and documents (or attached files and Web Search if no connectors are active), apply my saved formatting rules, generate a structured briefing document with an Open Questions section, and prepare an unsent summary email draft in Gmail or Outlook (or output a copy-pasteable UNSENT DRAFT block in chat if no email connector is enabled) without ever sending it automatically.
 ```
 
-2. On the in-chat `exec-meeting-prep` card, select **Preview** to inspect the draft or select **Save skill** (or **Create skill**) directly. Wait 15 to 30 seconds for the automated safety scan to finish and activate the skill.
+2. On the in-chat `exec-meeting-prep` card, select **Preview** to inspect the draft or select **Save skill** (or **Create skill**) directly. Wait 25 to 30 seconds for the automated safety scan spinner to finish before navigating away so the skill activates cleanly.
 3. In the main navigation menu, select **Customize > Skills**. Locate `exec-meeting-prep` under **Installed > Active** (check **Discover > Created by you** if it isn't yet installed; if inactive, open it and toggle it **Active**):
 
 ![Gemini Customize Skills catalog showing the Add skill button, Discover and Installed filters, and active reusable user skills](images/15_ui_skills_library.png)
@@ -215,8 +216,8 @@ Follow these steps to set your time zone, create a schedule, edit its Plan, and 
    * **Track A (Google Workspace):** `Every Monday at 8 AM [America/New_York — replace with your time zone], scan my Google Calendar for the week ahead and my unread Gmail threads from the past three days, and prepare a prioritized Weekly Kickoff Brief with top three actions.`
    * **Track B (Microsoft 365):** `Every Monday at 8 AM [America/New_York — replace with your time zone], scan my Outlook Calendar for the week ahead and my unread Outlook emails from the past three days, and prepare a prioritized Weekly Kickoff Brief with top three actions.`
    * **Fallback:** `Every Monday at 8 AM [America/New_York — replace with your time zone], search the web for major news and regulatory updates affecting my industry over the past seven days, and prepare a three-bullet Weekly Market Brief with source links.`
-3. In the main navigation menu, select **Scheduled** and locate your new Weekly Kickoff Brief (or Weekly Market Brief) schedule. Note the **+ New scheduled task** button and six built-in starter templates (**Try one of these**: `Inbox + calendar brief`, `Weekly review`, `Research digest`, `Inbox triage`, `Monthly recap`, and `Meeting follow-ups`; Track B users testing starter templates should confirm Outlook and Teams are named in the Plan).
-4. Select your scheduled task to open its detail panel and inspect its **Active** switch, **Plan**, **Model**, **Frequency**, and **Run history**. Select **More options (`...`) > Edit**, append one instruction to the **Plan** (`Also flag any scheduling conflicts or back-to-back meetings exceeding three hours.` for Workspace or Microsoft 365, or `Also highlight one competitor announcement.` for Fallback), and select **Save**.
+3. In the main navigation menu, select **Scheduled** and locate your new Weekly Kickoff Brief (or Weekly Market Brief) schedule. Note the **+ New scheduled task** button (which now opens a guided conversational prompt rather than a static form modal) and six built-in starter templates (**Try one of these**: `Inbox + calendar brief`, `Weekly review`, `Research digest`, `Inbox triage`, `Monthly recap`, and `Meeting follow-ups`; Track B users testing starter templates should confirm Outlook and Teams are named in the Plan).
+4. Open the row's **More options (`...`)** menu to inspect **View details**, **Edit with Gemini**, **Pause**, and **Delete** (or select your scheduled task to review its **Plan**, **Model**, **Frequency**, and **Run history**). Append one instruction to the **Plan** (`Also flag any scheduling conflicts or back-to-back meetings exceeding three hours.` for Workspace or Microsoft 365, or `Also highlight one competitor announcement.` for Fallback), and save.
 5. **Trigger an immediate test preview:** Open the schedule from **Scheduled**, scroll to its conversation box at the bottom of the screen, and enter a one-time preview prompt so you don't have to wait until Monday:
    `Run a one-time test execution of this [CHOOSE ONE: Weekly Kickoff Brief | Weekly Market Brief] right now so I can preview the output.`
 
@@ -257,7 +258,7 @@ Phase 1: Read the provided quarterly regional sales revenue spreadsheet (.xlsx o
 Phase 2: Stop and ask for my explicit approval showing the total flagged shortfall and affected leads before creating any email draft. Only after approval, create an unsent email draft in Gmail or Outlook—or, if no email connector is enabled, generate a downloadable email draft file (.eml) and a copy-pasteable UNSENT DRAFT text block in chat. Never send automatically.
 ```
 
-3. Select **Save skill** (or **Create skill**) on the inline card, wait 15 to 30 seconds for the automated safety scan to finish, and confirm `variance-action-check` is active under **Customize > Skills**. Start a **New** task, select the **+** button in the prompt bar, choose **Upload files**, attach `variance_sample.xlsx` from your computer, and enter:
+3. Select **Save skill** (or **Create skill**) on the inline card, wait 25 to 30 seconds for the automated safety scan spinner to finish before navigating away, and confirm `variance-action-check` is active under **Customize > Skills**. Start a **New** task, select the **+** button in the prompt bar, choose **Upload files**, attach `variance_sample.xlsx` from your computer, and enter:
    `Run /variance-action-check on this quarterly regional sales revenue spreadsheet.`
 4. **Inspect verified calculations and the live KPI dashboard:** Confirm Gemini reports the exact total flagged shortfall (`-$141,000.00` across three flagged rows), creates both the formatted spreadsheet and `variance_kpi_dashboard.html`, and stops cleanly at Phase 2 without creating any email draft. Select **Open** on `variance_kpi_dashboard.html` to inspect the interactive charts and filter buttons side-by-side in **Canvas**:
 
@@ -310,6 +311,8 @@ Using our Project reference files and live web context, work in parallel to crea
 
 When you need answers grounded in a curated set of trusted documents (with interactive inline passage citations and podcast-style briefings), use **Gemini Notebook for business** inside Gemini on web. Always verify citations against the linked source passage before sharing formal findings.
 
+**Availability note:** If **Gemini Notebook** is absent from both the main navigation menu and **Customize navigation** in your tenant, skip this closeout sprint and proceed directly to **Lab 7** cleanup (tenant admin controls remain pending).
+
 Complete these steps to build a source-grounded notebook during the first 15 minutes of the closeout block:
 
 1. In the main navigation menu, select **Gemini Notebook** (if it is tucked under an overflow link such as **1 more**, select that link first), then select **+ New notebook**.
@@ -339,9 +342,9 @@ Leave your workspace tidy at the end of the workshop and confirm where to go for
 
 ## Bonus self-paced sprint: model choice and visual assets (10 minutes)
 
-Try these two optional exercises after the workshop or if your group finishes early. Unlike single-vendor tools, Gemini pairs Gemini 4 models with admin-enabled third-party models and built-in image, dashboard, and video creation under your company's same security rules:
+Try these two optional exercises after the workshop or if your group finishes early. Unlike single-vendor tools, Gemini pairs current Gemini models with admin-enabled third-party models and built-in image, dashboard, and video creation under your company's same security rules:
 
-* **Compare models (when third-party models are enabled by your admin):** Open the **Auto** model selector in the prompt bar to view **Auto** (smart routing), **Gemini 4 Neon**, **Gemini 4 Hydrogen**, **Gemini 4 Carbon**, and optional **Claude Opus 5.5** and **Claude Sonnet 5.5** on Google Cloud. Re-run `sample_rfp_cymbal_retail.pdf` or your Lab 2 executive briefing across two models without reconnecting tools or rewriting Skills. **Billing reminder:** Switch the model selector back to **Auto** immediately after comparing models—the selector remembers your last model across new tasks, and leaving it on Claude keeps metered third-party billing active:
+* **Compare models (when third-party models are enabled by your admin):** Open the **Auto** model selector in the prompt bar to view **Auto** (smart routing), **Gemini Helium**, **Gemini Neon**, **Gemini Hydrogen**, **Gemini Carbon** (some tenants still display the **Gemini 4** prefix in the menu), and optional **Claude Opus 5.5** and **Claude Sonnet 5.5** on Google Cloud. Re-run `sample_rfp_cymbal_retail.pdf` or your Lab 2 executive briefing across two models without reconnecting tools or rewriting Skills. **Billing reminder:** Switch the model selector back to **Auto** immediately after comparing models—the selector remembers your last model across new tasks, and leaving it on Claude keeps metered third-party billing active:
 
 ![Gemini task prompt bar with the Auto model selector dropdown open showing Auto, Gemini 4 Neon, Gemini 4 Hydrogen, Gemini 4 Carbon, Claude Opus 5.5, and Claude Sonnet 5.5](images/18_ui_model_selector.png)
 
