@@ -2,7 +2,7 @@
 
 **Audience:** Workshop facilitators, cloud architects, delivery engineers, and internal workshop leads
 **Second-monitor cue card:** Keep the one-page [Facilitator pocket runbook (PDF)](starter_pack/facilitator_pocket_runbook.pdf) open alongside Presenter View for minute-by-minute timing, the live demo prompt, and 30-second snag recoveries
-**Last updated:** December 15, 2026
+**Last updated:** December 23, 2026
 
 ## Present the one-page executive datasheet
 
@@ -54,7 +54,7 @@ Structure the opening 25 minutes around five tight beats so executives, IT leade
    * **CFO predictability:** During the keynote, explain cost predictability at a high level and route commercial questions to the customer's account team: unified pooled monthly dollar quota on Enterprise Standard and Enterprise Plus plans (shared with eligible Gemini developer seats under your Enterprise plan), per-user pooled quota multipliers and project monthly spend limits live in Cloud Console, real-time usage visibility in Gemini Admin Console, and Google Cloud Flexible Savings Plan (FSP) commitment discounts on eligible usage. Commercial pricing and commitment schedules are provided separately in your organization's Google Cloud order form or proposal.
 5. **Honest GA boundaries (five minutes, Slide 13):** State clearly what runs as of December 9, 2026 versus Q1 2027 roadmap targets (informational only and subject to change) so there are zero surprises during labs:
    * **Live as of December 9, 2026:** Gemini on web and mobile, background multi-step Tasks, live steering, parallel helper tasks, Scheduled Tasks, personal Projects, four-layer Memory, Skills, Plugins, over 65 GA and Preview connectors (with BigQuery and Custom Model Context Protocol [MCP] in Preview), Gemini Notebook for business, Gemini 4 plus opt-in Claude on Google Cloud, Gemini Admin Console, and Global data residency.
-   * **Preview or Q1 2027 target roadmap (subject to change):** Personal and shared team agents (personal Preview off by default), desktop app, built-in Slack and Microsoft Teams surfaces, OpenAI models in Gemini agent, shared team Projects, United States and European Union data residency, ISO certifications, SOC and PCI DSS compliance attestations, HIPAA eligibility (requiring an executed Business Associate Agreement [BAA]), customer-managed encryption keys (CMEK), hard per-user pay-as-you-go spend caps, and multi-instance development and production support.
+   * **Preview or 2027 target roadmap (informational, subject to change):** **January 15, 2027:** United States and European Union data residency zones (DRZ), native A2A connector, hard per-user pay-as-you-go spend caps, and creator-scoped skill sharing. **January 30, 2027:** Self-serve deterministic workflow skills. **Q1 to Q2 2027:** Multi-instance L2 dev, test, and prod environments, Private Service Connect (`PSC-I`), CMEK, Assured Workloads (FedRAMP and ITAR), Cloud Audit Logs and Cloud Trace, BYOID group scoping, personal and shared team agents, desktop app (keep 90%+ of users on web and mobile until GA), built-in Slack and Microsoft Teams surfaces, OpenAI models, and plugins marketplace.
 
 
 ## Run a Day 2 migration clinic or scale workshop
@@ -167,6 +167,27 @@ Keep this recovery cheat sheet open during delivery so a single workspace hiccup
 | Duplicate alerts or sticky Claude billing after Day 2B, 2C, or 2D testing | Have attendees switch the model picker back to **Auto** immediately after testing Claude 5.5, pause source Claude schedules, and disable scheduling on migrated Glean agents | Remind attendees to delete synthetic `Jordan Taylor` and `Cymbal Retail` lines from **Memory logs** (never select **Reset**) and remove temporary practice Skills via **More options (`...`) > Delete** |
 | Corporate browser policy blocks local file uploads | Never bypass corporate DLP for confidential data; connected users reference IT-staged Drive or SharePoint copies of `starter_pack/` (Labs 0 to 5), or use InfoSec-approved synthetic text in **Add text**, **Copied text**, or **Create manually** | Align corporate browser DLP allowlisting for the managed tenant URL with InfoSec before expanding cohorts |
 | Lab 7 cleanup cannot delete Gmail or Outlook drafts via prompt | Tell attendees to discard test drafts directly inside **Gmail > Drafts > Discard drafts** or **Outlook > Drafts** | Expected behavior (Gmail connector omits delete-draft, and IT admins commonly block Outlook Delete tools) |
+
+### Day-30 symptom-to-cause triage and Crawl-Walk-Run rollout sizing
+
+Keep this rapid diagnostic table handy during the first 30 days after Day 1:
+
+| Day-30 symptom | First diagnostic check | Resolution |
+| :--- | :--- | :--- |
+| Web chat hangs mid-stream | Proxy policy and DevTools Network tab | Set **Direct / Do Not Isolate** with WebSockets enabled across required FQDNs |
+| Lands in consumer Gemini or HTTP 404 | Active browser profile and URL `/u/0` slot | Use a dedicated work profile or append `?authuser=N` with full `/cid/` path |
+| Monday brief fails while Friday chat works | Scheduled trace and IdP session lifetime | Test 48 to 72 hour unattended auth; extend WIF `--session-duration` or CA sign-in frequency |
+| Custom MCP works locally, returns `403` in Gemini | WAF, IP ACL, or customer GCP API status | Use OAuth 2.0 + PKCE, mTLS, or a Cloud Run + Cloud NAT static-IP bridge; enable target GCP APIs |
+| Disabled Drive or Workspace tool still wrote | Live chat test and **Sandbox Drive Sync** | Turn off **Sandbox Drive Sync** separately and block at whole tool-group level |
+| Draft skill visible org-wide or policy drift | GAC sharing toggle and **Memory logs** | Keep org-wide sharing **Off** (until creator-scoped sharing lands); move policies to versioned docs |
+| Unexpected pilot PAYG charge | Cloud Billing breakdown and model selector | Reset users to **Auto** (first-party WTU pool) and leave third-party models **Off** by default |
+
+**Crawl-Walk-Run stage gates and briefing sizing:**
+
+* **Crawl (Read-only, 20 to 50 users, waves of ~12):** Block mutating tool groups, turn **Sandbox Drive Sync** off, run live InfoSec toggle tests, audit ACLs, and confirm 48 to 72 hour unattended auth durability before exit.
+* **Walk (3 to 5 Champions and BI):** Introduce branded deliverables, deterministic workflow skills (target `>=90%` accuracy across 20 to 50 real golden tasks), and governed BigQuery or Looker BI with four-part Audit Appendices.
+* **Run (Custom and Scale):** Add Custom MCP (three to eight tools), Specialist A2A, and external archival beyond 63 days.
+* **Worked morning-briefing sizing (300 Enterprise Standard seats at 7 AM):** Firing 300 scheduled runs in one minute collides with the **100-task queue** (interactive prompts jump ahead). Stagger into **four waves of 75 users** at 5:30, 5:50, 6:10, and 6:30 AM inside a pooled `300 × 3.75M = 1.125B` WTU/week budget.
 
 
 ## Deliver the Gemini Notebook guardrail and five-takeaway recap

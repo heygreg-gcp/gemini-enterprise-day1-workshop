@@ -2,7 +2,7 @@
 
 **Audience:** Customer administrators, data analysts, operations leads, and engineering teams extending Day 1 value beyond Google Workspace or Microsoft 365
 **Prerequisites:** Base Day 1 setup completed and target Day 2 connector enabled in [Gemini Admin Console](https://gemini.admin.google.com)
-**Last updated:** December 15, 2026
+**Last updated:** December 23, 2026
 
 ## Extend Day 1 value with enterprise system connectors
 
@@ -75,7 +75,8 @@ The following Google Cloud Console **Quotas & System Limits** screen shows the *
 4. **Package as a reusable Skill:** Prompt Gemini to save this BigQuery-plus-Docs workflow as a reusable Skill so business leaders can re-run it weekly without writing SQL.
 
 **Known watch-outs:**
-* BigQuery returns `403 Permission Denied` if any of the three project-level IAM roles is missing on the billing project, if dataset-level `roles/bigquery.dataViewer` is missing on the target dataset, if `bigquery.googleapis.com` is not enabled on the billing project, or if the connector points to the GHP ID instead of the customer's billing project.
+* BigQuery returns `403 Permission Denied` or `SERVICE_DISABLED` if any of the three project-level IAM roles is missing on the billing project, if dataset-level `roles/bigquery.dataViewer` is missing on the target dataset, if `bigquery.googleapis.com` is not enabled on the customer billing project, or if the connector points to the GHP ID instead of the customer's billing project.
+* **Departmental chargeback (`billing_project_id`) and push-down SQL:** Leaving `billing_project_id` blank resolves billing per user at runtime so each business unit pays its own BigQuery slots (requires per-BU `roles/bigquery.jobUser` plus `roles/bigquery.dataViewer` on data and `roles/mcp.toolUser` on hosted SaaS); a fixed central ID simplifies IAM at the cost of centralized billing. Always push `GROUP BY` and partition filters to SQL (staying well under the **10-minute [600s]** tool-call timeout), run an independent `COUNT(DISTINCT ...)` and `SUM(...)` control-total query, recalculate `openpyxl` formulas via `soffice --headless --convert-to xlsx` before reading cached values back, and append a four-part **Audit Appendix** (executed SQL, dataset/rows/nulls/freshness timestamp, Python calculation summary, and `PASS` or `RECONCILIATION FAILED` status).
 * **VPC Service Controls (VPC-SC):** If your customer BigQuery project sits inside a VPC-SC perimeter, calls from the external GHP return `403 PERMISSION_DENIED` unless a VPC-SC ingress policy permits your pilot principals and agent identity to call `bigquery.googleapis.com` MCP methods (or run December pilots in an isolated non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**).
 
 
@@ -191,9 +192,11 @@ The following Google Cloud Console **Google Auth Platform > Clients > Create OAu
    `Use our connected Custom MCP server to read the sample policy file inside gs://<WORKSHOP_BUCKET> (replace with your pilot bucket name), and summarize the key rules alongside an action checklist.`
 
 **Known watch-outs:**
-* Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms). Cloud Storage remote MCP `read_object` enforces an 8 MiB per-object read limit.
+* Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms). Cloud Storage remote MCP `read_object` enforces an 8 MiB per-object read limit, and the connector file-transfer cap is **13 MB** (stage datasets exceeding 50,000 rows as Parquet or CSV slices in `/workspace/stage/`).
+* **Registry budgets, tool granularity, and write safety:** Treat **~100 Agent Registry resources per tenant and region** as a planning ceiling (skills, MCP servers, endpoints, agents, and bindings all count); design **three to eight coarse-grained operations per server** with at most **five admin skills (500 KB max)** per custom MCP connector. Annotate every write tool with `readOnlyHint=false` and `destructiveHint=true` paired with GAC **`Ask`** or **`Block`**, and pass a deterministic `idempotency_key` on retriable writes to prevent duplicate execution. In-sandbox child sub-agents inherit parent connector credentials regardless of local `allowed_tools` filters—enforce least privilege at the connector, Agent Gateway, or a separate Specialist A2A agent.
+* **Model Armor payload ceiling (`<200 KiB` chunking):** Model Armor `inspect-and-block` handles roughly **256 KiB payload / 320 KiB envelope**; never return multi-MB payloads inline via MCP—save large files to `/workspace/` via paginated summaries or short-lived signed HTTPS URLs and chunk text below **200 KiB** before passing to the model.
 * If the first Cloud Storage MCP call returns a transient token-delegation error immediately after connecting, start a new task and retry.
-* **VPC-SC, inbound hardening, and static egress:** If your pilot project uses VPC Service Controls, configure a VPC-SC ingress policy for `storage.googleapis.com` MCP calls (or use a non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**). Gemini does not yet offer a static outbound IP for Agent Gateway; for custom MCP servers hosted on Cloud Run or GKE, enforce inbound OAuth 2.0 or OpenID Connect (OIDC) JSON Web Token (JWT) validation (verifying `iss`, `aud`, `exp`, and scopes), front endpoints with Cloud Armor Web Application Firewall (WAF) rules, apply strict outbound anti-server-side request forgery (SSRF) allowlists, and route egress to private downstream APIs via Direct Virtual Private Cloud (VPC) Egress and Cloud Network Address Translation (NAT), Cloud Virtual Private Network (VPN), or Cloud Interconnect.
+* **VPC-SC, inbound hardening, and static egress:** If your pilot project uses VPC Service Controls, configure a VPC-SC ingress policy for `storage.googleapis.com` MCP calls (or use a non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**). Gemini does not yet offer a static outbound IP for Agent Gateway (`PSC-I` targets Q1 to Q2 2027, subject to change); for custom MCP servers hosted on Cloud Run or GKE, enforce inbound OAuth 2.0 or OpenID Connect (OIDC) JSON Web Token (JWT) validation (verifying `iss`, `aud`, `exp`, and scopes), front endpoints with Cloud Armor Web Application Firewall (WAF) rules, apply strict outbound anti-server-side request forgery (SSRF) allowlists (blocking loopback, `169.254.169.254`, and unauthorized RFC-1918 ranges), and route egress to private downstream APIs via Direct Virtual Private Cloud (VPC) Egress and Cloud Network Address Translation (NAT), Cloud Virtual Private Network (VPN), or Cloud Interconnect.
 
 
 ## Module 7: Snowflake-managed MCP server and Retail ERP systems
@@ -289,7 +292,17 @@ Technical teams that standardize high-stakes financial, inventory, or compliance
    * `SKILL.md`: Plain-English workflow rules, phase boundaries, input expectations, CLI invocation syntax, and approval-gate instructions.
    * `scripts/compute_variance.py`: A zero-dependency Python script using `decimal.Decimal` arithmetic (`ROUND_HALF_UP`, zero floating-point drift) that parses both `.xlsx` and `.csv` workbooks (including UTF-8 BOM, currency formatting, accounting negatives, zero targets, and column aliases) and computes exact dollar variance, percentage variance, exclusion filters, and threshold flags (`<-10.00%`).
    * `TEST.md` (when auto-generated by Gemini): Verification test cases documenting expected outputs and edge cases.
-3. Review or update calculation logic in `scripts/compute_variance.py`, re-zip the folder, and distribute it to teammates using **Customize > Skills > + Add skill > Upload** (or update an existing Skill in place via **More options (`...`) > Replace skill**).
+3. Review or update calculation logic in `scripts/compute_variance.py`, re-zip the folder, and distribute it to teammates using **Customize > Skills > + Add skill > Upload** (or update an existing Skill in place via **More options (`...`) > Replace skill**). For branded deliverables, keep Skill ZIPs **under 50 KB** (`SKILL.md`, script, and `references/brand_tokens.json`), fetch heavy `.pptx` base decks at runtime (avoid `.potx`, which fails in `python-pptx`), run `soffice --headless --convert-to xlsx` to populate cached formula values, convert slides to PNG via `pdftoppm` for overlap QA, and keep Canvas HTML 100% self-contained.
+
+### Apply the 60-20-20 portfolio and five-stage verifier for regulated workflows
+
+Classify enterprise automations into roughly **60% plain team skills** (briefings, drafting, digests), **20% deterministic workflow skills** (`SKILL.md`, `references/`, and Python state machine), and **20% standalone Specialist A2A agents** (high-risk writes, independent identity, or SLA boundaries; native A2A connector targets January 15, 2027, subject to change). For regulated multi-step reviews where unchecked chains compound errors, run five deterministic stages in Python:
+
+1. **Ingest and scope lock:** Download large files to `/workspace/`, SHA-256 hash inputs, record `run_id` and `playbook_version` in `/workspace/state.json`, and chunk text below **200 KiB**.
+2. **Bounded extraction:** Extract fields to strict JSON (`status`: `FOUND` or `ABSENT_IN_DOCUMENT`, value, non-empty verbatim `quote`, `page_ref`), retrying only missing or malformed entries.
+3. **Rule scoring:** Score extracted items against `references/playbook_rules.json` (`PASS`, `DEVIATION_MINOR`, `BLOCKER_ESCALATE`).
+4. **Verbatim citation verifier:** Normalize whitespace, smart quotes, and hyphenated PDF breaks; confirm every `FOUND` quote exists verbatim in raw source (`ABSENT_IN_DOCUMENT` escalates to `BLOCKER_ESCALATE`); halt mismatches to `NEEDS_HUMAN_REVIEW`; write `"stage4_verified": true`.
+5. **Review pack, archival, and approval:** Require `"stage4_verified": true`, HTML-escape rendered fields, archive `state.json` and outputs beyond the **63-day** platform trajectory window to Drive, SharePoint, Cloud Storage, or BigQuery, and gate writes behind GAC **`Ask`**.
 
 ### Verify the zero-trust security boundary for CISO and IT reviews
 

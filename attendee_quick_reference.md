@@ -2,7 +2,7 @@
 
 **Audience:** Workshop attendees and business users after Day 1  
 **Purpose:** One-page desk guide to keep everyday workflows fast, accurate, and governed across Google Workspace or Microsoft 365  
-**Last updated:** December 22, 2026
+**Last updated:** December 23, 2026
 
 Use this one-page reference after Day 1 to choose the right Gemini feature, frame clear objectives, verify sensitive actions, and route support requests cleanly.
 
@@ -41,10 +41,12 @@ Prepare a concise leadership brief for tomorrow's [meeting name].
 Apply these six habits during every work session:
 
 - **Run saved Skills fast:** Type `/` in the task box to pick a saved Skill (or open **Customize > Skills** and select **Use now**).
-- **Check sources, math, and Task ID:** Select **Show summary** inside a task to verify **Context**, **Files**, and **Output**; select **More actions (`...`) > Show diagnostic info > Copy info** whenever IT needs your **Task ID**.
+- **Check sources, math, and Task ID:** Select **Show summary** inside a task to verify **Context**, **Files**, and **Output**; select **More actions (`...`) > Show diagnostic info > Copy info** whenever IT needs your **Task ID**. Keep parallel research runs to three to five sub-tasks (inside the 10-active-task limit) and ask for a top warning banner if any source fails to load plus a **Conflicting or Missing Evidence** section.
+- **Protect web searches and static policies:** Keep static policies, org charts, and VIP lists in versioned Drive or SharePoint files—never in **Memory** (which stores only soft style preferences). Never put internal codenames, client names, or non-public financials in prompts that trigger public Web Search.
+- **Keep deliverables render-safe:** Interactive HTML dashboards in **Canvas** must be self-contained (external font and chart CDNs are blocked), and slide Skills should load `.pptx` base decks rather than `.potx`.
 - **Steer work in progress:** Select **Open** on any generated deliverable card to inspect it side-by-side in **Canvas**, or send a follow-up message in the same task to revise without starting over.
 - **Verify every approval prompt:** Check the exact recipient, file path, and message or file details on every approval card, then select **Not now** (or **Deny**) to revise or **Allow** (or **Allow once**) to proceed—**never select Always allow**.
-- **Keep time zones and schedules tidy:** Confirm **Settings > Personal > Timezone** (or specify your city time zone in your prompt) before creating a schedule; **+ New scheduled task** opens a guided chat prompt, and **Pause** and **Delete** live in the row's **More options (`...`)** menu.
+- **Keep time zones and schedules tidy:** Confirm **Settings > Personal > Timezone** (or specify your city time zone in your prompt) before creating a schedule—prose alone does not register a job, so verify it under **Scheduled**. Schedule heavy morning briefs ahead of peak hours (for example, 6:30 AM) so they open in seconds; **+ New scheduled task** opens a guided chat prompt, and **Pause** and **Delete** live in the row's **More options (`...`)** menu.
 - **Avoid multi-account 404 errors:** Open your company's exact `/cid/` sign-in link in a clean work browser profile (or append the matching `?authuser=N` slot if multiple Google accounts share one browser profile).
 - **Save and share Skills cleanly:** Wait 25 to 30 seconds after selecting **Save skill** for the safety scan spinner to finish before navigating away. Open **Customize > Skills**, select your Skill, and choose **More options (`...`) > Download** to export a portable `.zip` archive for your team's IT-managed Skills Catalog.
 - **Know where files persist:** On Google Workspace, Gemini creates an `Agents` folder in `My Drive` and saves live editable Google Docs that remain pickable across tasks; on Microsoft 365, Canvas previews Word (`.docx`) files and session deliverables live in `/workspace/deliverables/` (not reachable from a later task), so save reusable attachments to OneDrive or SharePoint first.
