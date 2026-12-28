@@ -2,8 +2,8 @@
 
 **Audience:** Business power users, operations leads, platform architects, and IT administrators who completed the Day 1 core hands-on workshop  
 **Duration:** Modular 30- to 180-minute tracks (select one or combine tracks to match your organization's tools and migration goals)  
-**Prerequisite:** Completed [Admin setup and prerequisites](setup_gemini.md) and the [Day 1: Core hands-on lab guide](gemini_day1_workshop.md) (active base suite connectors or zero-connector fallback)  
-**Last updated:** December 15, 2026
+**Prerequisite:** Completed [Admin setup and prerequisites](setup_gemini.md) and your track guide from [Day 1: Start here](gemini_day1_workshop.md)  
+**Last updated:** December 28, 2026
 
 Day 1 proves immediate value across everyday email, calendar, documents, spreadsheets, and projects. Day 2 scales Gemini in two practical directions: connecting live enterprise systems of record and migrating existing workflows, memories, and custom agents from **Claude**, **Glean**, **ChatGPT Enterprise**, or **Microsoft 365 Copilot** without starting from scratch.
 

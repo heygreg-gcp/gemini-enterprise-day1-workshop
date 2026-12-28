@@ -1,12 +1,12 @@
-# Zero-connector and upload-blocked paste pack
+# Upload-blocked paste pack (facilitator backup)
 
-**Audience:** Learners with no workspace connectors yet, browsers blocking local uploads, or late joiners catching up in Lab 3 or Lab 5  
+**Audience:** Facilitators supporting learners whose browsers block local uploads, or late joiners catching up in Lab 3 or Lab 5  
 **Data safety:** Every document, row, and `@example.com` address below is synthetic workshop data for training use only.  
 **Last updated:** December 28, 2026
 
-Use this companion sheet whenever `.zip`, `.xlsx`, or `.pdf` uploads are blocked or you need to catch up without uploading files. Copy the exact block matching your lab—no unzipping required.
+Keep this sheet under **Facilitator and support kit** rather than the main Day 1 Track A and Track B guides. Share it whenever `.zip`, `.xlsx`, or `.pdf` uploads are blocked or a learner needs to catch up without uploading files. Copy the exact block matching the lab—no unzipping required.
 
-> **Important (zero-connector mode):** Without Gmail or Outlook connected, **built-in permission cards (`Allow` / `Allow once` / `Not now`) do not appear**. Gemini pauses in chat at **Phase 2** and outputs an `UNSENT DRAFT` block (and optionally a downloadable `.eml` file).
+> **Important (when no email connector is active):** Without Gmail or Outlook connected, **built-in permission cards (`Allow` / `Allow once` / `Not now`) do not appear**. Gemini pauses in chat at **Phase 2** and outputs an `UNSENT DRAFT` block (and optionally a downloadable `.eml` file).
 
 ## 1. Create `exec-meeting-prep` manually (Lab 3 catch-up)
 

@@ -2,7 +2,7 @@
 
 **Audience:** Customer administrators, data analysts, operations leads, and engineering teams extending Day 1 value beyond Google Workspace or Microsoft 365
 **Prerequisites:** Base Day 1 setup completed and target Day 2 connector enabled in [Gemini Admin Console](https://gemini.admin.google.com)
-**Last updated:** December 23, 2026
+**Last updated:** December 28, 2026
 
 ## Extend Day 1 value with enterprise system connectors
 
@@ -10,13 +10,13 @@ Once attendees master core delegation on Google Workspace or Microsoft 365, conn
 
 The following table helps facilitators choose the right connector module for each customer audience (15 to 20 minutes hands-on per pre-configured connector, or 35 to 40 minutes end to end with live admin verification; roadmap targets are informational only, subject to change without notice, and are not purchasing commitments):
 
-| Connector module | Target persona | Primary business outcome | Launch status (December 2026) |
+| Connector module | Target persona | Primary business outcome | Launch status |
 | :--- | :--- | :--- | :--- |
 | **Module 1: BigQuery (first-party connector)** | Merchandising, Finance, Analytics, Operations | Run live SQL queries and blend structured warehouse key performance indicators (KPIs) with unstructured docs and policies | Public Preview (first-party connector) |
 | **Module 2: Atlassian MCP (Jira and Confluence)** | Product, Engineering, IT, Project Management Office (PMO) | Triage open tickets, cross-reference runbooks, and draft status updates or new issues behind approval gates | General availability (GA; use Atlassian MCP v2) |
 | **Module 3: Salesforce** | Sales, Account Teams, Revenue Operations | Prepare account briefings, inspect pipeline health, and draft customer relationship management (CRM) follow-up notes with approval checks | GA (plus partner Salesforce plugin) |
 | **Module 4: ServiceNow** | IT Operations, Service Desk, Security | Correlate open incidents against runbooks, summarize Service Level Agreement (SLA) risk, and draft ticket updates behind approval gates | GA (per-user OAuth) |
-| **Module 5: Slack** | Cross-functional teams on Slack | Synthesize channel threads with email and docs to track blockers and action items | GA connector (built-in Slack surface targeting Q1 2027, subject to change) |
+| **Module 5: Slack** | Cross-functional teams on Slack | Synthesize channel threads with email and docs to track blockers and action items | GA connector (check [release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for built-in Slack surface) |
 | **Module 6: Bring-your-own Custom MCP** | Platform Engineering, Cloud Architects | Connect proprietary internal APIs or Google remote MCP servers (such as Cloud Storage MCP) behind OAuth | Preview |
 | **Module 7: Snowflake MCP and Retail ERP** | Retail, CPG, Supply Chain, Finance Analytics | Query Snowflake-managed MCP servers behind OAuth 2.0 + PKCE, or connect built-in **Oracle NetSuite (GA)**, **Shopify (Preview)**, or SAP and Workday MCP wrappers | Custom MCP Preview; NetSuite GA; Shopify Preview |
 
@@ -77,7 +77,7 @@ The following Google Cloud Console **Quotas & System Limits** screen shows the *
 **Known watch-outs:**
 * BigQuery returns `403 Permission Denied` or `SERVICE_DISABLED` if any of the three project-level IAM roles is missing on the billing project, if dataset-level `roles/bigquery.dataViewer` is missing on the target dataset, if `bigquery.googleapis.com` is not enabled on the customer billing project, or if the connector points to the GHP ID instead of the customer's billing project.
 * **Departmental chargeback (`billing_project_id`) and push-down SQL:** Leaving `billing_project_id` blank resolves billing per user at runtime so each business unit pays its own BigQuery slots (requires per-BU `roles/bigquery.jobUser` plus `roles/bigquery.dataViewer` on data and `roles/mcp.toolUser` on hosted SaaS); a fixed central ID simplifies IAM at the cost of centralized billing. Always push `GROUP BY` and partition filters to SQL (staying well under the **10-minute [600s]** tool-call timeout), run an independent `COUNT(DISTINCT ...)` and `SUM(...)` control-total query, recalculate `openpyxl` formulas via `soffice --headless --convert-to xlsx` before reading cached values back, and append a four-part **Audit Appendix** (executed SQL, dataset/rows/nulls/freshness timestamp, Python calculation summary, and `PASS` or `RECONCILIATION FAILED` status).
-* **VPC Service Controls (VPC-SC):** If your customer BigQuery project sits inside a VPC-SC perimeter, calls from the external GHP return `403 PERMISSION_DENIED` unless a VPC-SC ingress policy permits your pilot principals and agent identity to call `bigquery.googleapis.com` MCP methods (or run December pilots in an isolated non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**).
+* **VPC Service Controls (VPC-SC):** If your customer BigQuery project sits inside a VPC-SC perimeter, calls from the external GHP return `403 PERMISSION_DENIED` unless a VPC-SC ingress policy permits your pilot principals and agent identity to call `bigquery.googleapis.com` MCP methods (or run pilots in an isolated non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**).
 
 
 ## Module 2: Atlassian MCP sprint and incident triage
@@ -108,7 +108,7 @@ The following Google Cloud Console **Quotas & System Limits** screen shows the *
 
 ### Admin setup (five minutes)
 
-1. In Gemini Admin Console, enable the **Salesforce** connector pointing strictly to a **Salesforce Sandbox** instance for December non-regulated pilots (enable the partner **Salesforce** plugin under **Plugins** only after InfoSec and Legal approve partner terms). In Salesforce, set Connected App **Permitted Users = `Admin approved users are pre-authorized`** scoped to your pilot profile or permission set, and verify sandbox **Login IP Ranges** allow Agent Gateway's dynamic cloud IPs—never relax production Salesforce Login IP Ranges for a pilot.
+1. In Gemini Admin Console, enable the **Salesforce** connector pointing strictly to a **Salesforce Sandbox** instance for non-regulated pilots (enable the partner **Salesforce** plugin under **Plugins** only after InfoSec and Legal approve partner terms). In Salesforce, set Connected App **Permitted Users = `Admin approved users are pre-authorized`** scoped to your pilot profile or permission set, and verify sandbox **Login IP Ranges** allow Agent Gateway's dynamic cloud IPs—never relax production Salesforce Login IP Ranges for a pilot.
 2. Open **Manage access**, lock down **Organization** defaults to **`Block`** and set **Access for new tools = `Block`** on both Organization and Workshop User Group, then explicitly verify that CRM write actions are set to **`Ask`** (and destructive delete tools to **`Block`**) for your Workshop User Group rather than assuming defaults.
 
 ### End-user hands-on exercise (20 minutes)
@@ -128,7 +128,7 @@ The following Google Cloud Console **Quotas & System Limits** screen shows the *
 
 ### Admin setup (five minutes)
 
-1. In Gemini Admin Console, enable **ServiceNow** targeting strictly a **sub-production or dev instance** for December pilots.
+1. In Gemini Admin Console, enable **ServiceNow** targeting strictly a **sub-production or dev instance** for pilots.
 2. In ServiceNow **System OAuth > Application Registry**, create an **OAuth API endpoint for external clients** using the **Authorization Code** grant type, redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`, and least-privilege **OAuth Auth Scopes** paired with ServiceNow **Table Access Control Lists (ACLs)** (no shared integration service account is required; confirm sub-production IP access rules permit dynamic Google Cloud egress without relaxing production IP allowlists, set short token lifetimes, and rotate or revoke pilot Client Secrets after the workshop), then copy the resulting **Client ID**, **Client Secret**, and **Instance URL** back into the ServiceNow connector settings in Gemini Admin Console.
 3. Open **Manage access**, lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`**, and select **Read only** or keep ticket write actions gated by **`Ask`** (and delete tools set to **`Block`**) for your Workshop User Group.
 
@@ -147,8 +147,8 @@ The following Google Cloud Console **Quotas & System Limits** screen shows the *
 
 ### Admin setup (three minutes)
 
-1. In Gemini Admin Console, enable the **Slack** connector (approve the app in Slack **App Management** if workspace admin approval is required; keep the partner **Slack** plugin **Off** until InfoSec and Legal approve partner terms). Open **Manage access**, lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`**, and set channel-posting and message-sending tools strictly to **`Block`** for read-only pilots (or **`Ask`** only on isolated non-production test channels). **Slack Connect caution:** Instruct attendees never to query or post in externally shared **Slack Connect** channels during December pilots.
-2. Note the December 2026 GA boundary: the Slack connector reads and acts on Slack channels (respecting each user's private channel and direct message visibility) from Gemini on web and mobile at GA; invoking Gemini and shared team agents directly inside Slack targets Q1 2027 (informational target, subject to change).
+1. In Gemini Admin Console, enable the **Slack** connector (approve the app in Slack **App Management** if workspace admin approval is required; keep the partner **Slack** plugin **Off** until InfoSec and Legal approve partner terms). Open **Manage access**, lock down **Organization** defaults to **`Block`** and **Access for new tools = `Block`**, and set channel-posting and message-sending tools strictly to **`Block`** for read-only pilots (or **`Ask`** only on isolated non-production test channels). **Slack Connect caution:** Instruct attendees never to query or post in externally shared **Slack Connect** channels during pilots.
+2. Note the current GA boundary: the Slack connector reads and acts on Slack channels (respecting each user's private channel and direct message visibility) from Gemini on web and mobile; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for updates on invoking Gemini directly inside Slack.
 
 ### End-user hands-on exercise (15 minutes)
 
@@ -192,11 +192,11 @@ The following Google Cloud Console **Google Auth Platform > Clients > Create OAu
    `Use our connected Custom MCP server to read the sample policy file inside gs://<WORKSHOP_BUCKET> (replace with your pilot bucket name), and summarize the key rules alongside an action checklist.`
 
 **Known watch-outs:**
-* Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms). Cloud Storage remote MCP `read_object` enforces an 8 MiB per-object read limit, and the connector file-transfer cap is **13 MB** (stage datasets exceeding 50,000 rows as Parquet or CSV slices in `/workspace/stage/`).
+* Custom MCP is in Preview (subject to Pre-GA terms). Cloud Storage remote MCP `read_object` enforces an 8 MiB per-object read limit, and the connector file-transfer cap is **13 MB** (stage datasets exceeding 50,000 rows as Parquet or CSV slices in `/workspace/stage/`).
 * **Registry budgets, tool granularity, and write safety:** Treat **~100 Agent Registry resources per tenant and region** as a planning ceiling (skills, MCP servers, endpoints, agents, and bindings all count); design **three to eight coarse-grained operations per server** with at most **five admin skills (500 KB max)** per custom MCP connector. Annotate every write tool with `readOnlyHint=false` and `destructiveHint=true` paired with Gemini Admin Console **`Ask`** or **`Block`**, and pass a deterministic `idempotency_key` on retriable writes to prevent duplicate execution. In-sandbox child sub-agents inherit parent connector credentials regardless of local `allowed_tools` filters—enforce least privilege at the connector, Agent Gateway, or a separate Specialist A2A agent.
 * **Model Armor payload ceiling (`<200 KiB` chunking):** Model Armor `inspect-and-block` handles roughly **256 KiB payload / 320 KiB envelope**; never return multi-MB payloads inline via MCP—save large files to `/workspace/` via paginated summaries or short-lived signed HTTPS URLs and chunk text below **200 KiB** before passing to the model.
 * If the first Cloud Storage MCP call returns a transient token-delegation error immediately after connecting, start a new task and retry.
-* **VPC-SC, inbound hardening, and static egress:** If your pilot project uses VPC Service Controls, configure a VPC-SC ingress policy for `storage.googleapis.com` MCP calls (or use a non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**). Gemini does not yet offer a static outbound IP for Agent Gateway (`PSC-I` targets Q1 to Q2 2027, subject to change); for custom MCP servers hosted on Cloud Run or GKE, enforce inbound OAuth 2.0 or OpenID Connect (OIDC) JSON Web Token (JWT) validation (verifying `iss`, `aud`, `exp`, and scopes), front endpoints with Cloud Armor Web Application Firewall (WAF) rules, apply strict outbound anti-server-side request forgery (SSRF) allowlists (blocking loopback, `169.254.169.254`, and unauthorized RFC-1918 ranges), and route egress to private downstream APIs via Direct Virtual Private Cloud (VPC) Egress and Cloud Network Address Translation (NAT), Cloud Virtual Private Network (VPN), or Cloud Interconnect.
+* **VPC-SC, inbound hardening, and static egress:** If your pilot project uses VPC Service Controls, configure a VPC-SC ingress policy for `storage.googleapis.com` MCP calls (or use a non-perimeter sandbox project containing **synthetic data only—never copy production data out of a VPC-SC perimeter**). Gemini does not yet offer a static outbound IP for Agent Gateway (check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for `PSC-I` status); for custom MCP servers hosted on Cloud Run or GKE, enforce inbound OAuth 2.0 or OpenID Connect (OIDC) JSON Web Token (JWT) validation (verifying `iss`, `aud`, `exp`, and scopes), front endpoints with Cloud Armor Web Application Firewall (WAF) rules, apply strict outbound anti-server-side request forgery (SSRF) allowlists (blocking loopback, `169.254.169.254`, and unauthorized RFC-1918 ranges), and route egress to private downstream APIs via Direct Virtual Private Cloud (VPC) Egress and Cloud Network Address Translation (NAT), Cloud Virtual Private Network (VPN), or Cloud Interconnect.
 
 
 ## Module 7: Snowflake-managed MCP server and Retail ERP systems
@@ -264,17 +264,17 @@ GRANT USAGE ON MCP SERVER pilot_db.retail_analytics.merchandising_mcp TO ROLE ge
 
 Use the following reference table when extending Day 2A beyond Snowflake into commercial retail or enterprise resource planning (ERP) systems:
 
-| Enterprise system | Integration pattern (December 2026) | Recommended pilot governance |
+| Enterprise system | Integration pattern | Recommended pilot governance |
 | :--- | :--- | :--- |
 | **Oracle NetSuite** | Built-in **Oracle NetSuite** connector (**GA**, 30 actions) in Gemini Admin Console **Library > Connectors** | Target a NetSuite Sandbox account, set **Organization = Block** and **Access for new tools = Block**, allow read tools (`Search`, `Get`), gate record updates with **`Ask`**, and block deletes |
 | **Shopify** | Built-in **Shopify** connector (**Preview**, 37 actions) in Gemini Admin Console **Library > Connectors** | Target a Shopify development or staging store, enforce deny-by-default tool scoping, and keep order-fulfillment, refund, and inventory-mutation actions set to **`Block`** during initial pilots |
 | **SAP S/4HANA** | **Custom MCP (Preview)** wrapper on Cloud Run calling SAP OData APIs (or SAP Integration Suite) via per-user OAuth 2.0 + PKCE | Validate inbound JWTs, enforce SAP user-level authorization checks, expose strictly read-only order and inventory tools first, and route private egress via Direct VPC Egress and Cloud VPN or Interconnect |
-| **Workday** | **Custom MCP (Preview)** wrapper on Cloud Run calling Workday REST or RaaS APIs via Workday API Client (**Authorization Code** grant + PKCE) | Restrict initial scopes strictly to non-sensitive directory, time-off, or learning endpoints; keep compensation and payroll data out of December Global pilots until regional residency and compliance milestones land |
+| **Workday** | **Custom MCP (Preview)** wrapper on Cloud Run calling Workday REST or RaaS APIs via Workday API Client (**Authorization Code** grant + PKCE) | Restrict initial scopes strictly to non-sensitive directory, time-off, or learning endpoints; keep compensation and payroll data out of Global pilots until regional residency and compliance milestones are available |
 
 **Known watch-outs:**
 * Snowflake OAuth rejects underscores in account hostnames during TLS and redirect validation—always use hyphenated Snowflake account URLs (`orgname-accountname.snowflakecomputing.com`).
 * Snowflake network policies that restrict sign-in strictly to corporate IP ranges block Agent Gateway's dynamic egress IPs; test inside an isolated non-production Snowflake pilot account rather than loosening production Snowflake network policies.
-* Custom MCP is in Preview as of December 2026 (subject to Pre-GA terms); wait 10 minutes after saving or modifying a Custom MCP registration before testing.
+* Custom MCP is in Preview (subject to Pre-GA terms); wait 10 minutes after saving or modifying a Custom MCP registration before testing.
 
 
 ## Technical addendum: Code-backed Skills and automation internals
@@ -296,7 +296,7 @@ Technical teams that standardize high-stakes financial, inventory, or compliance
 
 ### Classify automation patterns and run a five-stage verifier for regulated workflows
 
-Classify enterprise automations into roughly **60% plain team skills** (briefings, drafting, digests), **20% deterministic workflow skills** (`SKILL.md`, `references/`, and Python state machine), and **20% standalone Specialist A2A agents** (high-risk writes, independent identity, or SLA boundaries; native A2A connector targets January 15, 2027, subject to change). For regulated multi-step reviews where unchecked chains compound errors, run five deterministic stages in Python:
+Classify enterprise automations into roughly **60% plain team skills** (briefings, drafting, digests), **20% deterministic workflow skills** (`SKILL.md`, `references/`, and Python state machine), and **20% standalone Specialist A2A agents** (high-risk writes, independent identity, or SLA boundaries; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for native A2A connector status). For regulated multi-step reviews where unchecked chains compound errors, run five deterministic stages in Python:
 
 1. **Ingest and scope lock:** Download large files to `/workspace/`, SHA-256 hash inputs, record `run_id` and `playbook_version` in `/workspace/state.json`, and chunk text below **200 KiB**.
 2. **Bounded extraction:** Extract fields to strict JSON (`status`: `FOUND` or `ABSENT_IN_DOCUMENT`, value, non-empty verbatim `quote`, `page_ref`), retrying only missing or malformed entries.
