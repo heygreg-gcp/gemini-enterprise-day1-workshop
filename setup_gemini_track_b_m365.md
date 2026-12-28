@@ -80,4 +80,4 @@ Use the following reference table to resolve Microsoft Entra ID and OneDrive set
 | `ResourceNotFound: User's mysite not found` | New Microsoft 365 test account has never opened OneDrive | Have the test user sign in to OneDrive once or run `Request-SPOPersonalSite` in SharePoint PowerShell |
 | Lab 7 cleanup cannot delete Outlook drafts via prompt | IT blocked Outlook Delete tools | Have attendees discard test drafts directly inside **Outlook > Drafts** |
 
-Next step: Return to [Admin setup and prerequisites](setup_gemini.md) and complete Steps 5 and 6 (optional sandbox data and Day-0 smoke test).
+Next step: Return to [Admin setup and prerequisites](setup_gemini.md) and complete optional Step 4 (Day 2 connectors, if in scope), then Steps 5 and 6 (optional sandbox data and Day-0 smoke test).

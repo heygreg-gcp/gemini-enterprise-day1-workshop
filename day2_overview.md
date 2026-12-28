@@ -11,7 +11,7 @@ Day 1 proves immediate value across everyday email, calendar, documents, spreads
 
 Use the following menu to assemble a focused Day 2 clinic tailored to your audience rather than forcing every attendee through modules that do not apply to their stack:
 
-| Track | Subtab or file | Best for | Duration | Core Day 2 outcome |
+| Track | Guide | Best for | Duration | Core Day 2 outcome |
 | :--- | :--- | :--- | :--- | :--- |
 | **Day 2A: Enterprise connectors** | [Day 2A: Enterprise connectors](day2_enterprise_connectors.md) | Data analysts, sales, IT operations, retail, product, and platform teams | 15 to 20 minutes hands-on per pre-configured connector (35 to 40 minutes end to end with admin verification) | Connect BigQuery, Atlassian Model Context Protocol (MCP), Salesforce, ServiceNow, Slack, Snowflake-managed MCP, Oracle NetSuite, Shopify, or a custom MCP server behind per-tool approval gates |
 | **Day 2B: Migrate from Claude** | [Day 2B: Migrate from Claude](day2_migrate_claude.md) | Teams moving memories, projects, custom skills, artifacts, schedules, and MCP tools from Claude | 25 to 40 minutes | Port core Claude assets in 20 to 25 minutes per user while keeping opt-in Claude 5.5 models available under admin governance (metered pay-as-you-go billing applies) |

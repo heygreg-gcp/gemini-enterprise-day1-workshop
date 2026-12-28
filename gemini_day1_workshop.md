@@ -23,10 +23,11 @@ Pick the one guide below that matches your workplace tools so you only see promp
 
 Download these synthetic practice files before starting Lab 5 (keep `.zip` archives compressed—do not unzip them):
 
-* `q4_operational_priorities_plan.pdf`
-* `customer_escalation_sla_policy.pdf`
-* `sample_rfp_cymbal_retail.pdf`
-* `variance_sample.xlsx`
-* Backup Skills: `exec-meeting-prep.zip` and `variance-action-check.zip`
+* [q4_operational_priorities_plan.pdf](starter_pack/q4_operational_priorities_plan.pdf)
+* [customer_escalation_sla_policy.pdf](starter_pack/customer_escalation_sla_policy.pdf)
+* [sample_rfp_cymbal_retail.pdf](starter_pack/sample_rfp_cymbal_retail.pdf)
+* [variance_sample.xlsx](starter_pack/variance_sample.xlsx)
+* Optional Lab 0 seeder (empty test accounts only): [workshop-seed-data.zip](starter_pack/workshop-seed-data.zip)
+* Backup Skills: [exec-meeting-prep.zip](starter_pack/backup_skills/exec-meeting-prep.zip) and [variance-action-check.zip](starter_pack/backup_skills/variance-action-check.zip)
 
-**Optional role swaps:** Finance, Sales, Human Resources, Legal, and IT Operations scenarios live in [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) and `starter_pack/role_workbooks/`. If corporate policies block local uploads during the session, ask your facilitator for the **Backup: upload-blocked paste pack** (`starter_pack/fallback_paste_pack.md`).
+**Optional role swaps:** Finance, Sales, Human Resources, Legal, and IT Operations scenarios live in [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) and `starter_pack/role_workbooks/`. If corporate policies block local uploads during the session, ask your facilitator for the **Upload-blocked paste pack (facilitator backup)** (`starter_pack/fallback_paste_pack.md`).

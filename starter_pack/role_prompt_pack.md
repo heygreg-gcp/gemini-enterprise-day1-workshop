@@ -2,16 +2,16 @@
 
 **Audience:** Workshop attendees and facilitators tailoring Day 1 labs to Finance, Sales, Human Resources, Legal, or IT Operations  
 **Synthetic data notice:** Every scenario, metric, name, and `@example.com` email address in this guide is 100% synthetic training data for **Cymbal Retail**. Never paste confidential production records, customer personal data, or credentials into pilot prompts.  
-**Last updated:** December 15, 2026
+**Last updated:** December 28, 2026
 
-Use this companion pack when attendees want to practice Labs 2, 3, and 5 with scenarios matching their department rather than the default retail sales scenario. Every swap works across **Track A (Google Workspace)**, **Track B (Microsoft 365)**, and the **Zero-Connector Fallback** track.
+Use this companion pack when attendees want to practice Labs 2, 3, and 5 with scenarios matching their department rather than the default retail sales scenario. Every swap works across **Track A (Google Workspace)** and **Track B (Microsoft 365)**.
 
 ## How to apply a role swap during Day 1
 
 Follow these four quick steps to substitute your department scenario without slowing the room:
 
 1. **Keep Labs 0, 1, 4, 6, and 7 identical:** The setup, Memory, Scheduled Task, Project, and cleanup steps remain the same for every function.
-2. **Attach the Excel workbook or paste the table:** Attach the matching `.xlsx` workbook from `starter_pack/role_workbooks/` via **+ > Upload files** (if local uploads are restricted by browser policy, copy and paste the Markdown table below directly under your prompt on **ALL tracks**: Google Workspace, Microsoft 365, and Fallback).
+2. **Attach the Excel workbook or paste the table:** Attach the matching `.xlsx` workbook from `starter_pack/role_workbooks/` via **+ > Attach file** (if local uploads are restricted by browser policy, copy and paste the Markdown table below directly under your prompt on **ALL tracks**: Google Workspace and Microsoft 365).
 3. **Swap prompts in Lab 2 and Lab 3:** Run the **Lab 2 prompt** below (which creates a draft document and an unsent email draft, matching Lab 2 Steps 3 and 5), then stay in the same conversation and run the **Lab 3 Skill extraction prompt**.
 4. **Swap the two-phase Skill in Lab 5:** Run the **Lab 5 Skill creation prompt**, save the Skill, test **Not now** (or **Deny**), refine as listed in the checkpoint, verify the updated exact math, and select **Allow** (or **Allow once**)—**never select Always allow**.
 
@@ -19,7 +19,7 @@ Follow these four quick steps to substitute your department scenario without slo
 
 Use this swap for Financial Planning and Analysis, procurement, or controller teams focused on budget variance and quarterly close readiness.
 
-**Downloadable Excel workbook:** [`finance_cost_center_variance.xlsx`](role_workbooks/finance_cost_center_variance.xlsx) (upload via **+ > Upload files**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
+**Downloadable Excel workbook:** [`finance_cost_center_variance.xlsx`](role_workbooks/finance_cost_center_variance.xlsx) (upload via **+ > Attach file**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
 
 | Cost center | Department | Q4 budget (USD) | Q4 actual (USD) | Owner | Owner email |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -41,7 +41,7 @@ Use this swap for Financial Planning and Analysis, procurement, or controller te
 
 Use this swap for account executives, customer success managers, and commercial operations teams preparing renewal or quarterly business reviews (QBRs).
 
-**Downloadable Excel workbook:** [`sales_renewal_risk.xlsx`](role_workbooks/sales_renewal_risk.xlsx) (upload via **+ > Upload files**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
+**Downloadable Excel workbook:** [`sales_renewal_risk.xlsx`](role_workbooks/sales_renewal_risk.xlsx) (upload via **+ > Attach file**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
 
 | Account name | Segment | Annual contract (USD) | Usage target (%) | Usage actual (%) | Days to renewal | Owner email |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -63,7 +63,7 @@ Use this swap for account executives, customer success managers, and commercial 
 
 Use this swap for recruiting leads, human resources business partners, and learning teams tracking hiring pipelines and onboarding readiness.
 
-**Downloadable Excel workbook:** [`hr_hiring_velocity.xlsx`](role_workbooks/hr_hiring_velocity.xlsx) (upload via **+ > Upload files**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
+**Downloadable Excel workbook:** [`hr_hiring_velocity.xlsx`](role_workbooks/hr_hiring_velocity.xlsx) (upload via **+ > Attach file**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
 
 | Department | Open roles | Target days to fill | Actual days to fill | Recruiter lead | Owner email |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ Use this swap for recruiting leads, human resources business partners, and learn
 
 Use this swap for commercial counsel, procurement compliance, and privacy teams reviewing standard vendor contract clauses against an internal playbook.
 
-**Downloadable Excel workbook:** [`legal_vendor_compliance.xlsx`](role_workbooks/legal_vendor_compliance.xlsx) (upload via **+ > Upload files**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
+**Downloadable Excel workbook:** [`legal_vendor_compliance.xlsx`](role_workbooks/legal_vendor_compliance.xlsx) (upload via **+ > Attach file**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
 
 | Vendor name | Contract value (USD) | Liability cap (months) | Breach notice (hours) | Data location | Owner email |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -107,7 +107,7 @@ Use this swap for commercial counsel, procurement compliance, and privacy teams 
 
 Use this swap for IT service desk leads, site reliability teams, and enterprise application administrators tracking incident Service Level Agreement (SLA) compliance.
 
-**Downloadable Excel workbook:** [`it_ops_sla_incidents.xlsx`](role_workbooks/it_ops_sla_incidents.xlsx) (upload via **+ > Upload files**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
+**Downloadable Excel workbook:** [`it_ops_sla_incidents.xlsx`](role_workbooks/it_ops_sla_incidents.xlsx) (upload via **+ > Attach file**, or paste the table below directly under your prompt on ALL tracks if local uploads are restricted):
 
 | Ticket ID | Priority | SLA limit (hours) | Elapsed (hours) | Service owner | Owner email |
 | :--- | :--- | :--- | :--- | :--- | :--- |

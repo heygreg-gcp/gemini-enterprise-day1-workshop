@@ -2,7 +2,7 @@
 
 **Audience:** Workshop facilitators and customer program leads  
 **Purpose:** Copy-paste templates for Google Forms or Microsoft Forms to capture pre-workshop attendee context and measure Day 30 adoption  
-**Last updated:** December 15, 2026
+**Last updated:** December 28, 2026
 
 Use these two lightweight form templates to tailor Day 1 role swaps and Day 2 modules before the session and measure realized weekly time savings 30 days later.
 

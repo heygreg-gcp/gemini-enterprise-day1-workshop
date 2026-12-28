@@ -237,7 +237,7 @@ Phase 1: Read the attached .xlsx/.csv file. Use exact decimal calculations—nev
 Phase 2: Stop and ask my approval showing the exact flagged total and recipient emails before drafting outreach. After approval, create an unsent Gmail draft. Never send automatically.
 ```
 
-3. Start a **New** task, attach `variance_sample.xlsx` via **+ > Upload files**, and run:
+3. Start a **New** task, attach `variance_sample.xlsx` via **+ > Attach file**, and run:
 
 ```text
 Run /variance-action-check on this quarterly regional sales revenue data.
@@ -246,6 +246,8 @@ Run /variance-action-check on this quarterly regional sales revenue data.
 4. **Check Phase 1 numbers and dashboard:** Confirm Gemini reports **`-$141,000.00`** total flagged shortfall (three rows), stops cleanly with **zero drafts created**, and select **Open** on `variance_kpi_dashboard.html` in **Canvas**:
 
 ![Gemini Canvas displaying the generated Quarterly Variance KPI Dashboard alongside the Phase 2 human approval pause showing exact $141,000.00 shortfall and zero drafts created](images/31_ui_variance_kpi_dashboard.png)
+
+*Note: This reference screenshot shows an equivalent Microsoft 365 and Excel run; on Track A, Gemini produces a Google Sheet report and an unsent Gmail draft.*
 
 5. **Reject, filter, and approve:** Use the row matching what appears on your screen:
 

@@ -4,7 +4,7 @@
 **Data safety:** Every document, row, and `@example.com` address below is synthetic workshop data for training use only.  
 **Last updated:** December 28, 2026
 
-Keep this sheet under **Facilitator and support kit** rather than the main Day 1 Track A and Track B guides. Share it whenever `.zip`, `.xlsx`, or `.pdf` uploads are blocked or a learner needs to catch up without uploading files. Copy the exact block matching the lab—no unzipping required.
+In the workshop kit Doc, this sheet lives under **Facilitator and support kit** rather than the main Day 1 Track A and Track B guides. Distribute it in meeting chat whenever `.zip`, `.xlsx`, or `.pdf` uploads are blocked or a learner needs to catch up without uploading files. Copy the exact block matching the lab—no unzipping required.
 
 > **Important (when no email connector is active):** Without Gmail or Outlook connected, **built-in permission cards (`Allow` / `Allow once` / `Not now`) do not appear**. Gemini pauses in chat at **Phase 2** and outputs an `UNSENT DRAFT` block (and optionally a downloadable `.eml` file).
 
@@ -120,7 +120,7 @@ Mandatory escalation guardrails
 --- END DOCUMENT 2 ---
 ```
 
-## 6. Document 3: Sample RFP (Gemini Notebook closeout and Bonus)
+## 6. Document 3: Sample RFP (Gemini Notebook closeout)
 
 Paste this block as a separate source titled `Sample RFP - Cymbal Retail` in **Copied text** (Gemini Notebook):
 

@@ -59,6 +59,8 @@ Skip this if your account already has real emails and files.
 
 ![Gemini Customize Connectors Connected view showing Microsoft 365 verified connected alongside Google Workspace and optional enterprise connectors](images/33_ui_m365_connected.png)
 
+*Note: Atlassian Rovo appears in this reference capture; use Atlassian MCP (v2) instead if enabling Jira and Confluence.*
+
 </details>
 
 ---
@@ -164,6 +166,8 @@ Turn the workflow we just completed into a reusable skill named "exec-meeting-pr
 
 ![Gemini Skill detail modal with the More options menu open highlighting Use now, Edit with Gemini, Edit manually, Download, Replace skill, Deactivate, and Delete](images/32_ui_skill_download_share.png)
 
+*Note: Shared menu capture showing the **More options** layout; on Track B, Skills target Outlook, Teams, OneDrive, and SharePoint.*
+
 **Checkpoint:** Running `/exec-meeting-prep` produces your full brief including the new **Pre-Read Links** table and exports cleanly as a `.zip`.
 
 <details>
@@ -235,7 +239,7 @@ Phase 1: Read the attached .xlsx/.csv file. Use exact decimal calculations—nev
 Phase 2: Stop and ask my approval showing the exact flagged total and recipient emails before drafting outreach. After approval, create an unsent Outlook draft. Never send automatically.
 ```
 
-3. Start a **New** task, attach `variance_sample.xlsx` via **+ > Upload files**, and run:
+3. Start a **New** task, attach `variance_sample.xlsx` via **+ > Attach file**, and run:
 
 ```text
 Run /variance-action-check on this quarterly regional sales revenue data.
@@ -300,6 +304,8 @@ Separate internal facts from web sources, include a "Conflicting or Missing Evid
 4. Select **Show summary** and expand **Subagents** to see all three parallel helper tasks alongside **Context** and **Output** *(tip: keep parallel runs to three to five inside the 10-active-task limit)*.
 
 ![Gemini Task details summary panel showing parallel subtask execution checklist and Subagents counter alongside live generated briefs](images/17_ui_parallel_subagents.png)
+
+*Note: Shared panel layout capture illustrating **Show summary > Subagents**; in Lab 6, keep parallel runs to three to five.*
 
 **Checkpoint:** Your Project holds both reference files, **Show summary > Subagents** shows three parallel runs, and Gemini returns one master comparison table.
 
