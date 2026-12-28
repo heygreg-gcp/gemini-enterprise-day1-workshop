@@ -166,7 +166,7 @@ Turn the workflow we just completed into a reusable skill named "exec-meeting-pr
 
 ![Gemini Skill detail modal with the More options menu open highlighting Use now, Edit with Gemini, Edit manually, Download, Replace skill, Deactivate, and Delete](images/32_ui_skill_download_share.png)
 
-*Note: Shared menu capture showing the **More options** layout; on Track B, Skills target Outlook, Teams, OneDrive, and SharePoint.*
+*Note: Shared menu capture showing the* ***More options*** *layout; on Track B, Skills target Outlook, Teams, OneDrive, and SharePoint.*
 
 **Checkpoint:** Running `/exec-meeting-prep` produces your full brief including the new **Pre-Read Links** table and exports cleanly as a `.zip`.
 
@@ -305,7 +305,7 @@ Separate internal facts from web sources, include a "Conflicting or Missing Evid
 
 ![Gemini Task details summary panel showing parallel subtask execution checklist and Subagents counter alongside live generated briefs](images/17_ui_parallel_subagents.png)
 
-*Note: Shared panel layout capture illustrating **Show summary > Subagents**; in Lab 6, keep parallel runs to three to five.*
+*Note: Shared panel layout capture illustrating* ***Show summary > Subagents*** *for parallel runs (in Lab 6, keep parallel runs to three to five).*
 
 **Checkpoint:** Your Project holds both reference files, **Show summary > Subagents** shows three parallel runs, and Gemini returns one master comparison table.
 
