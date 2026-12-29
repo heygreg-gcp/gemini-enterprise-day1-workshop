@@ -2,7 +2,7 @@
 
 **Audience:** Google Workspace administrators and Gemini Administrators
 **Prerequisite:** Complete Steps 1 and 2 of [Admin setup and prerequisites](setup_gemini.md) first
-**Last updated:** December 28, 2026
+**Last updated:** December 29, 2026
 
 Complete these steps if your workshop attendees use Gmail, Calendar, Drive, Docs, Sheets, Slides, and Chat. When configuring **Manage access** on any connector, follow a strict **two-step deny-by-default sequence**: lock down the **Organization** default (`Set all tools = Block` and `Access for new tools = Block`) first, then add a **Groups** override strictly for your **Workshop User Group**.
 
@@ -30,4 +30,4 @@ Use the following reference rows if Workspace connectors fail during the Day-0 s
 | Disabled Drive tool still wrote files | Sandbox-to-Drive sync behavior or tool-group policy mismatch | Block mutating Drive write tools inside **Library > Connectors > Manage access**, confirm sandbox-to-Drive sync restrictions with your Google onboarding team, and re-test live in chat |
 | Lab 7 cleanup cannot delete Gmail drafts via prompt | Gmail connector does not expose a delete-draft action | Have attendees discard test drafts directly inside **Gmail > Drafts > Discard drafts** |
 
-Next step: Return to [Admin setup and prerequisites](setup_gemini.md) and complete optional Step 4 (Day 2 connectors, if in scope), then Steps 5 and 6 (optional sandbox data and Day-0 smoke test).
+Next step: Return to [Admin setup and prerequisites](setup_gemini.md) and complete Steps 4 and 5 (optional sandbox data and Day-0 smoke test).

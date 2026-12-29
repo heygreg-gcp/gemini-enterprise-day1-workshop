@@ -3,7 +3,7 @@
 **Audience:** Business users, analysts, and team leads (zero coding required)
 **Time:** 105 minutes of core labs plus a 10-minute break (115 minutes), followed by 25 minutes for Gemini Notebook and cleanup (140 minutes hands-on inside the three-hour workshop)
 **Where to work:** Open the exact company Gemini web link shared by your facilitator or IT team (if you run into sign-in or permissions issues, try an Incognito window or a separate work browser profile).
-**Last updated:** December 28, 2026
+**Last updated:** December 29, 2026
 
 > **Three safety rules so you can't break anything today:**
 > 1. **Practice addresses are safe:** Put your own email wherever you see `[Your Email]`. Every `@example.com` address in Lab 5 is fake and never delivers.

@@ -3,7 +3,7 @@
 **Audience:** Business users, analysts, and team leads using Gmail, Calendar, Drive, Docs, Sheets, Slides, and Chat (zero coding required)
 **Time:** 105 minutes of core labs plus a 10-minute break (115 minutes), followed by 25 minutes for Gemini Notebook and cleanup
 **Where to work:** Open your company's exact Gemini web link. If you run into weird sign-in or permissions issues, try an Incognito window (or a separate work browser profile).
-**Last updated:** December 28, 2026
+**Last updated:** December 29, 2026
 
 > **Three safety rules so you can't break anything today:**
 > 1. **Practice addresses are safe:** Put your own email wherever you see `[Your Email]`. Every `@example.com` address in Lab 5 is fake and never delivers.
@@ -11,11 +11,10 @@
 > 3. **Protect company data and keep accounts tidy:** Keep internal codenames, client names, and non-public financials out of public Web Search and **Send feedback** screenshots. Share `.zip` Skills via Drive links—never as email attachments. Never select **Reset** on **Memory** (it permanently erases all memories).
 
 <details>
-<summary>Optional extras (role workbooks, 4-step overview, and quick rescues)</summary>
+<summary>Optional extras (role workbooks and quick rescues)</summary>
 
 * **Role-specific scenarios:** Swap in Finance, Sales, HR, Legal, or IT Ops workbooks from [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) and `starter_pack/role_workbooks/` in Labs 2, 3, and 5.
-* **How Gemini works in four steps:** (1) State your finished outcome, (2) Gemini plans and runs steps safely in the cloud without your passwords, (3) steer mid-run or approve sensitive writes, and (4) collect editable Google Docs, Sheets, Slides, or HTML dashboards.
-* **Sensitive files:** Use non-sensitive, unencrypted files during pilots, or use the synthetic `starter_pack/` files.
+* **Synthetic practice data:** Use non-sensitive, unencrypted files or the synthetic `starter_pack/` files during the workshop.
 * **Quick rescues:** Reply in one sentence if Gemini asks a question; select **New** if a task stalls over two minutes.
 
 </details>
@@ -168,13 +167,6 @@ Turn the workflow we just completed into a reusable skill named "exec-meeting-pr
 
 **Checkpoint:** Running `/exec-meeting-prep` produces your full brief including the new **Pre-Read Links** table and exports cleanly as a `.zip`.
 
-<details>
-<summary>Optional: tour curated Skills and Plugins (1 minute)</summary>
-
-Open **Customize > Skills** and **Customize > Plugins** to browse pre-built bundles. New or restricted tenants often show `No plugins are available` until IT turns them on in Gemini Admin Console.
-
-</details>
-
 ---
 
 ## Break and catch-up buffer (10 minutes)
@@ -266,13 +258,11 @@ Do not create the draft yet. Exclude the MidMarket category and re-run Phase 1 a
 **Checkpoint:** Exact `-$141,000.00` → reject and filter → exact `-$68,000.00` (`-17.89%`) → one unsent draft to `central-lead@example.com` with zero sent emails.
 
 <details>
-<summary>Optional: department role swap (Finance example) and technical details</summary>
+<summary>Optional: department role swap (Finance example)</summary>
 
 * **Role swaps:** Upload a department workbook from `starter_pack/role_workbooks/` (or paste its table from `starter_pack/role_prompt_pack.md`). Finance example below flags `+$95,400.00` (`+$66,150.00` excluding `CC-522`):
 
 ![Gemini Finance role swap output showing exact $95,400.00 combined overrun across CC-104, CC-211, and CC-522 with Phase 2 approval stop and zero email drafts created](images/40_ui_finance_role_swap.png)
-
-* **For analysts, developers, and security teams:** Canvas HTML must be self-contained (external font and chart CDNs are blocked); branded slide Skills should reuse `.pptx` templates, never `.potx`. Inspect `scripts/compute_variance.py` and zero-trust isolation in the **Technical addendum** of [Day 2A: Enterprise connectors](day2_enterprise_connectors.md).
 
 </details>
 
