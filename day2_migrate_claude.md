@@ -3,11 +3,11 @@
 **Audience:** Existing Claude users, business power users, and technical leads moving everyday work into Gemini Enterprise  
 **Duration:** 25 to 40 minutes (core migration takes 20 to 25 minutes; optional artifacts and schedules add 10 minutes)  
 **Prerequisite:** Completed Day 1 sign-in with **Customize > Memory > Control** turned **On** and IT-enabled Skills under **Configurations > General > Skills** (practicing without a live Claude account? Use the synthetic samples in `starter_pack/migration_samples/`)  
-**Last updated:** December 28, 2026
+**Last updated:** December 29, 2026
 
 Teams moving from Claude do not have to rebuild their instructions, projects, custom skills, or interactive artifacts. Exporting changes nothing in Claude, so your existing chats, projects, and settings remain intact as a reference until you pause duplicate schedules.
 
-**Note (pilot scope and no coding required):** General availability (GA) currently runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) before scheduling regulated or regional-residency migrations. You do not need coding skills for this lab—Gemini writes the structured formatting labels for you. On Windows, open the context menu on `.md` or `.html` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to view and copy text cleanly.
+**Note (pilot scope and no coding required):** As of December 9, 2026, general availability (GA) runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) before scheduling regulated or regional-residency migrations. You do not need coding skills for this lab—Gemini writes the structured formatting labels for you. On Windows, open the context menu on `.md` or `.html` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to view and copy text cleanly.
 
 **Source-platform caveat (Claude UI and export flexibility):** Exact menu labels, export permissions, and file-creation toggles vary across Claude plans (Pro, Team, Enterprise, and Desktop) and organization policies. Because Gemini reads your exported notes by meaning rather than requiring a rigid file template, you can upload your real export as-is—or fall back to copying plain-text instructions directly from Claude settings—even if field names differ from the synthetic samples in `starter_pack/migration_samples/`. For live workshops, ask one volunteer user to verify export access 48 hours ahead of time and keep the synthetic samples ready as a fallback.
 
