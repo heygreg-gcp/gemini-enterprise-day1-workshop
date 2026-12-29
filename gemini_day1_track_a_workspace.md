@@ -2,7 +2,8 @@
 
 **Audience:** Business users, analysts, and team leads using Gmail, Calendar, Drive, Docs, Sheets, Slides, and Chat (zero coding required)
 **Time:** 105 minutes of core labs plus a 10-minute break (115 minutes), followed by 25 minutes for Gemini Notebook and cleanup
-**Where to work:** Open your company's exact Gemini web link. If you run into weird sign-in or permissions issues, try an Incognito window (or a separate work browser profile).
+**Where to work:** Open your company's exact Gemini web link. If you encounter unexpected sign-in or permissions issues, open an Incognito window or a separate work browser profile.
+**Product documentation:** See the [User guide overview](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/user).
 **Last updated:** December 29, 2026
 
 > **Three safety rules so you can't break anything today:**
@@ -23,7 +24,7 @@
 
 ## Lab 0: Connect Google Workspace (10 minutes)
 
-**Goal:** Sign in cleanly, confirm your seven Google Workspace apps show **Connected**, and run one read-only check.
+**Goal:** Sign in cleanly, confirm your seven Google Workspace apps show **Connected**, and run one read-only check. **Documentation:** See [Connect and manage connectors](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/customize-connectors) and [Connectors in Gemini](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/connectors).
 
 1. Open your company's exact Gemini web link in a browser window (use Gemini on web).
 2. **New users only:** Complete the quick welcome screen (**Get started** > role > **Go to Gemini**).
@@ -43,7 +44,7 @@ Check my Google Calendar for the next five business days and list my three most 
 
 Skip this if your account already has real emails and files.
 
-1. Open **Customize > Skills > + Add skill > Upload** and select `starter_pack/workshop-seed-data.zip` (do not unzip; wait ~15 seconds for the safety scan). *(Upload blocked? Choose **Create manually**, name it `workshop-seed-data`, and copy the instructions from [starter_pack/workshop-seed-data/SKILL.md](starter_pack/workshop-seed-data/SKILL.md).)*
+1. Open **Customize > Skills > + Add skill > Upload** and select `starter_pack/workshop-seed-data.zip` (do not unzip; wait about 15 seconds for the safety scan). **Upload blocked?** Select **Create manually**, name it `workshop-seed-data`, and copy the instructions from [starter_pack/workshop-seed-data/SKILL.md](starter_pack/workshop-seed-data/SKILL.md).
 2. Start a **New** task and run:
 
    ```text
@@ -66,7 +67,7 @@ Skip this if your account already has real emails and files.
 
 ## Lab 1: Teach persistent Memory (10 minutes)
 
-**Goal:** Save personal formatting preferences once and verify a brand-new task remembers them.
+**Goal:** Save personal formatting preferences once and verify a brand-new task remembers them. **Documentation:** See [Personalize Gemini with memory](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/personalize-memory).
 
 1. Open **Customize > Memory**, confirm **Memory** is **On**, and glance at **Memory logs**.
 2. Start a **New** task and paste this prompt (put **your own email** in `[Your Email]`):
@@ -79,7 +80,7 @@ Hi Gemini. I am [Your Name], [Your Role] on the [Your Team] team. My manager ema
 4. Keep executive summaries to five bullets or fewer.
 ```
 
-3. If a Memory preview card appears showing the proposed new line, review it and select **Allow**. *(Note: Memory preview cards approve saving preferences—separate from email or file approval cards.)*
+3. If a Memory preview card appears showing the proposed new line, review it and select **Allow**. **Note:** Memory preview cards approve saving preferences; they are separate from email or file approval cards.
 4. Update one rule in plain English:
 
 ```text
@@ -102,7 +103,7 @@ What is my maximum bullet count for executive summaries, and how should you form
 
 ## Lab 2: Run background executive meeting prep (20 minutes)
 
-**Goal:** Delegate a multi-source briefing, leave mid-run to prove cloud execution, steer live, copy your **Task ID**, and inspect your editable Google Doc draft.
+**Goal:** Delegate a multi-source briefing, leave mid-run to prove cloud execution, steer live, copy your **Task ID**, and inspect your editable Google Doc draft. **Documentation:** See [Start and run tasks](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/run-tasks), [Manage tasks](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/manage-tasks), and [Preview and download task outputs](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/work-with-outputs).
 
 1. Start a **New** task and run this prompt (replace `the Q4 Operational Priorities review in my "Gemini Workshop Sandbox" folder` with a real non-sensitive meeting if you prefer):
 
@@ -129,7 +130,7 @@ Add an "Open Questions for Stakeholders" section with three concrete questions t
 <summary>Details: where Google Docs save and sign-in troubleshooting</summary>
 
 * **Where files save:** Gemini creates an `Agents` folder in `My Drive` and saves live editable Google Docs that stay pickable across tasks.
-* **Weird sign-in or permissions errors?** Try an Incognito window (or a separate work browser profile) signed in only to your work account.
+* **Unexpected sign-in or permissions errors?** Open an Incognito window (or a separate work browser profile) signed in only to your work account.
 
 </details>
 
@@ -137,7 +138,7 @@ Add an "Open Questions for Stakeholders" section with three concrete questions t
 
 ## Lab 3: Extract, edit, and share a Skill (20 minutes)
 
-**Goal:** Save a repeatable workflow as a **Skill**, add one custom rule, run it with `/`, and export it cleanly.
+**Goal:** Save a repeatable workflow as a **Skill**, add one custom rule, run it with `/`, and export it cleanly. **Documentation:** See [Create skills](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/create-skills), [Automate tasks with skills](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/use-skills), and [Manage skills](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/manage-skills).
 
 > **Late or stuck?** Upload `starter_pack/backup_skills/exec-meeting-prep.zip` under **Customize > Skills > + Add skill > Upload** (do not unzip) and jump straight to **Step 4**.
 
@@ -160,7 +161,7 @@ Turn the workflow we just completed into a reusable skill named "exec-meeting-pr
    Select **Save** and wait ~10 seconds for `Skill saved.`
 5. Start a **New** task, type `/` in the prompt box, pick **`exec-meeting-prep`**, and add:
    `for the Q4 Operational Priorities review.`
-   *(Alternative: open the Skill and select **Use now**.)*
+   **Alternative:** Open the Skill and select **Use now**.
 6. **Export to share:** Open `exec-meeting-prep` > **More options (`...`) > Download** to save a `.zip`. Share via a **Google Drive link** (never email `.zip` attachments—security filters may quarantine them). Teammates import via **+ Add skill > Upload** (or update via **Replace skill**); admins govern active skills under **Gemini Admin Console > Library > Skills**.
 
 ![Gemini Skill detail modal with the More options menu open highlighting Use now, Edit with Gemini, Edit manually, Download, Replace skill, Deactivate, and Delete](images/32_ui_skill_download_share.png)
@@ -177,7 +178,7 @@ Stretch and grab water. **Behind on Lab 3?** Upload `starter_pack/backup_skills/
 
 ## Lab 4: Automate Scheduled Tasks (10 minutes)
 
-**Goal:** Set your time zone once, schedule a recurring morning brief, tweak its **Plan**, and run an instant preview.
+**Goal:** Set your time zone once, schedule a recurring morning brief, tweak its **Plan**, and run an instant preview. **Documentation:** See [Configure settings](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/settings) and [Automate recurring work with scheduled tasks](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/scheduled-tasks).
 
 Scheduling heavy morning briefs ahead of work hours (for example, 6:30 AM) lets them open in seconds instead of waiting 45 to 60 seconds for live checks; follow up at 9 AM with a quick `"Check for anything urgent since 6:30 AM."`
 
@@ -188,7 +189,7 @@ Scheduling heavy morning briefs ahead of work hours (for example, 6:30 AM) lets 
 Every Monday at 8 AM in my saved time zone, scan my Google Calendar for the week ahead and unread Gmail from the past three days, then build a prioritized Weekly Kickoff Brief with top three actions.
 ```
 
-3. Open **Scheduled** in the left menu and confirm your new job appears there. *(Typing a time in normal chat does not register a schedule unless it shows here. **+ New scheduled task** opens guided chat.)*
+3. Open **Scheduled** in the left menu and confirm your new job appears there. Typing a time in normal chat does not register a schedule unless it appears on this page. Select **+ New scheduled task** to open guided chat.
 4. Open the row's **`...`** menu (**Edit with Gemini**, **Pause**, or **Delete**). Add one line to its **Plan**:
    `Also flag any back-to-back meetings exceeding three hours.`
 5. **Preview immediately:** Open your schedule's bottom chat box and send:
@@ -205,9 +206,9 @@ Run a one-time test execution of this scheduled brief right now so I can preview
 
 ## Lab 5: Verify exact math and approval gates (20 minutes)
 
-**Goal:** Prove Gemini runs exact spreadsheet calculations (no guessing) and pauses for review before creating any Gmail draft.
+**Goal:** Prove Gemini runs exact spreadsheet calculations (no guessing) and pauses for review before creating any Gmail draft. **Documentation:** See [Preview and download task outputs](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/work-with-outputs).
 
-Gemini handles Finance quotas, Sales attainment, HR headcount, or Ops SLAs the exact same way: **verify exact numbers first, approve outreach second.**
+Gemini handles Finance quotas, Sales attainment, HR headcount, or Operations service level agreements (SLAs) the same way: **verify exact numbers first, approve outreach second.**
 
 > **Recommended fast path:** Upload `starter_pack/backup_skills/variance-action-check.zip` (do not unzip) and skip directly to **Step 3** to stay inside the 20-minute slot.
 
@@ -270,9 +271,9 @@ Do not create the draft yet. Exclude the MidMarket category and re-run Phase 1 a
 
 ## Lab 6: Organize files in a Project and run parallel work (15 minutes)
 
-**Goal:** Group shared reference files inside a **Project** and run three departmental briefs at the same time.
+**Goal:** Group shared reference files in a **Project** and run three departmental briefs at the same time. **Documentation:** See [Create and manage projects](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/create-projects), [Add files to a project](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/project-files), and [Work on tasks in a project](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/project-tasks).
 
-1. Beside **Projects**, select **+ New project**, name it `2027 Strategic Planning` *(Projects are renamed rather than deleted in the web app)*, and select **Create project**.
+1. Beside **Projects**, select **+ New project**, name it `2027 Strategic Planning` (Projects are renamed rather than deleted in the web app), and select **Create project**.
 2. Open the **Files** tab > **Add files** and choose **Google Drive** or **Upload files** for `q4_operational_priorities_plan.pdf` and `customer_escalation_sla_policy.pdf`.
 
 ![Gemini Project Files tab with the Add files menu expanded showing Upload files, Google Drive, Microsoft 365, and Add text options](images/35_ui_project_add_files.png)
@@ -287,7 +288,7 @@ Using our Project files and generic public web context (never search internal co
 Separate internal facts from web sources, include a "Conflicting or Missing Evidence" section, and end with one master comparison table.
 ```
 
-4. Select **Show summary** and expand **Subagents** to see all three parallel helper tasks alongside **Context** and **Output** *(tip: keep parallel runs to three to five inside the 10-active-task limit)*.
+4. Select **Show summary** and expand **Subagents** to see all three parallel helper tasks alongside **Context** and **Output**. **Tip:** Keep parallel runs to three to five inside the 10-active-task limit.
 
 ![Gemini Task details summary panel showing parallel subtask execution checklist and Subagents counter alongside live generated briefs](images/17_ui_parallel_subagents.png)
 
@@ -296,6 +297,8 @@ Separate internal facts from web sources, include a "Conflicting or Missing Evid
 ---
 
 ## Closeout sprint: cited synthesis in Gemini Notebook (15 minutes)
+
+**Documentation:** See [Gemini Notebook for business](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/notebook) and [Create notebooks](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/notebook/create-notebooks).
 
 > **Availability note:** If **Gemini Notebook** is missing from your sidebar and **Customize navigation**, skip straight to **Lab 7**.
 
@@ -327,6 +330,6 @@ Summarize the mandatory evaluation criteria, key deadlines, and any compliance o
 4. **Remove drafts and temp files:** Move **Gemini Workshop Sandbox** in Drive to Trash. Discard test drafts directly in **Gmail > Drafts**. Remove practice files from your Lab 6 Project (or rename it for real work).
 5. **Bookmark help and next steps:**
    * **Optional desk card (post-workshop takeaway):** Download [attendee_quick_reference.pdf](starter_pack/attendee_quick_reference.pdf) ([Markdown](attendee_quick_reference.md)).
-   * **Product ideas only:** In-app **Send feedback** (one-way, no ticket or response SLA; never attach confidential screenshots).
+   * **Product ideas only:** In-app **Send feedback** (one-way, no ticket or response SLA; never attach confidential screenshots). See [Report an issue or share feedback](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/web/feedback).
    * **Bugs, broken connectors, or errors:** Send your **Task ID** (**`...` > Show diagnostic info > Copy info**) to your **Gemini Administrator** to open a Support Case in [Gemini Admin Console](https://gemini.admin.google.com).
-   * **Docs and Day 2:** [Gemini user guide](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/user) · [Release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) · [Example use cases](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/use-cases/example-use-cases) · [Day 2: Scale and migrate](day2_overview.md).
+   * **Documentation and Day 2:** [User guide overview](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/user) · [Enterprise, Enterprise Plus, and Pay-as-you-go plans release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) · [Gemini use cases](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/use-cases/example-use-cases) · [Day 2: Scale and migrate](day2_overview.md).

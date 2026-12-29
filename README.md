@@ -2,7 +2,7 @@
 
 Most enterprise AI pilots stall at single-turn chat because attendees never connect the assistant to live work data or repeatable team workflows. This self-contained workshop kit moves teams from first sign-in to governed, autonomous workflows on their own **Google Workspace** or **Microsoft 365** data in three hours (including a built-in 10-minute break), with an optional three-hour afternoon build sprint and modular **Day 2: Scale and migrate** tracks for enterprise connectors plus **Claude**, **Glean**, **ChatGPT Enterprise**, and **Microsoft 365 Copilot** migrations.
 
-All labs, administrator steps, and screenshots reflect **Gemini Enterprise** general availability (GA) on web and mobile ([Gemini Admin Console](https://gemini.admin.google.com), Skills, persistent Memory, Projects, Scheduled Tasks, verified spreadsheet calculations with human approval gates, and **Gemini Notebook** when enabled). Check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for current feature availability.
+All labs, administrator steps, and screenshots reflect **Gemini Enterprise** general availability (GA) on web and mobile ([Gemini Admin Console](https://gemini.admin.google.com), Skills, persistent Memory, Projects, Scheduled Tasks, verified spreadsheet calculations with human approval gates, and **Gemini Notebook** when enabled). Check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) for current feature availability.
 
 ## Start here
 

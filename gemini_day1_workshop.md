@@ -1,8 +1,9 @@
 # Gemini Day 1 value workshop: start here
 
 **Audience:** Business users, analysts, and team leads (zero coding required)
-**Time:** 105 minutes of core labs plus a 10-minute break (115 minutes), followed by 25 minutes for Gemini Notebook and cleanup (140 minutes hands-on inside the three-hour workshop)
-**Where to work:** Open the exact company Gemini web link shared by your facilitator or IT team (if you run into sign-in or permissions issues, try an Incognito window or a separate work browser profile).
+**Time:** 105 minutes of core labs plus a 10-minute break (115 minutes), followed by 25 minutes for Gemini Notebook and cleanup (140 minutes hands-on in a three-hour workshop)
+**Where to work:** Open the exact company Gemini web link shared by your facilitator or IT team. If you encounter sign-in or permissions issues, open an Incognito window or a separate work browser profile.
+**Product documentation:** See the [User guide overview](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/user) and [Gemini use cases](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/use-cases/example-use-cases).
 **Last updated:** December 29, 2026
 
 > **Three safety rules so you can't break anything today:**
@@ -30,4 +31,4 @@ Download these synthetic practice files before starting Lab 5 (keep `.zip` archi
 * Optional Lab 0 seeder (empty test accounts only): [workshop-seed-data.zip](starter_pack/workshop-seed-data.zip)
 * Backup Skills: [exec-meeting-prep.zip](starter_pack/backup_skills/exec-meeting-prep.zip) and [variance-action-check.zip](starter_pack/backup_skills/variance-action-check.zip)
 
-**Optional role swaps:** Finance, Sales, Human Resources, Legal, and IT Operations scenarios live in [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) and `starter_pack/role_workbooks/`. If corporate policies block local uploads during the session, ask your facilitator for the **Upload-blocked paste pack (facilitator backup)** (`starter_pack/fallback_paste_pack.md`).
+**Optional role swaps:** Finance, Sales, Human Resources, Legal, and IT Operations scenarios live in the [Role-based prompt swap pack](starter_pack/role_prompt_pack.md) and `starter_pack/role_workbooks/`. If corporate policies block local uploads during the session, ask your facilitator for the **Upload-blocked paste pack (facilitator backup)** (`starter_pack/fallback_paste_pack.md`).

@@ -7,7 +7,7 @@
 
 Organizations adopting Gemini Enterprise alongside Glean often maintain dozens or hundreds of business-built Glean Agents. Migrating cleanly requires two disciplines: converting active Glean Agent exports into portable, owner-editable Gemini **Skills** and **Scheduled Tasks**, and planning a phased transition that avoids bot sprawl, permission surprises, and risky all-at-once cutovers.
 
-**Note (pilot scope and no coding required):** General availability (GA) currently runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) before scheduling regulated or regional-residency migrations. Business users do not need coding skills for Exercises 1 and 2—Gemini translates structured `.yaml` and `.json` exports into plain-English Skills automatically, and IT-only sections are marked **[IT Administrator]**. On Windows, open the context menu on `.yaml`, `.md`, or `.json` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to inspect and copy text cleanly.
+**Note (pilot scope and no coding required):** General availability (GA) currently runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) before scheduling regulated or regional-residency migrations. Business users do not need coding skills for Exercises 1 and 2—Gemini translates structured `.yaml` and `.json` exports into plain-English Skills automatically, and IT-only sections are marked **[IT Administrator]**. On Windows, open the context menu on `.yaml`, `.md`, or `.json` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to inspect and copy text cleanly.
 
 **Source-platform caveat (Glean UI, export schemas, and 48-hour check):** Exact Agent Builder menu paths, export permissions, and JSON or YAML field names vary by Glean release version, feature flags, and tenant role policies. Real Glean Workflow `.json` exports often include deeper nested step IDs and datasource identifiers than the simplified synthetic samples in `starter_pack/migration_samples/`. Because Gemini translates exports semantically rather than through a fixed schema parser, real exports convert cleanly even when field names differ. Ask one volunteer builder or administrator to export one live agent 48 hours before a migration clinic to verify export rights and browser upload rules, and use `starter_pack/migration_samples/` as the workshop fallback if vendor permissions are still pending.
 
@@ -125,7 +125,7 @@ Handle non-agent Glean knowledge assets and temporary coexistence cleanly using 
 
 ## Review architectural shifts and boundaries
 
-Align stakeholders before starting a large Glean migration by reviewing these five architectural differences (check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for current roadmap status):
+Align stakeholders before starting a large Glean migration by reviewing these five architectural differences (check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) for current roadmap status):
 
 | Area | Glean architecture | Gemini Enterprise architecture | Recommended Day 2 guidance |
 | :--- | :--- | :--- | :--- |

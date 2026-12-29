@@ -7,7 +7,7 @@
 
 Teams moving from Claude do not have to rebuild their instructions, projects, custom skills, or interactive artifacts. Exporting changes nothing in Claude, so your existing chats, projects, and settings remain intact as a reference until you pause duplicate schedules.
 
-**Note (pilot scope and no coding required):** General availability (GA) currently runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) before scheduling regulated or regional-residency migrations. You do not need coding skills for this lab—Gemini writes the structured formatting labels for you. On Windows, open the context menu on `.md` or `.html` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to view and copy text cleanly.
+**Note (pilot scope and no coding required):** General availability (GA) currently runs on Global data residency for non-regulated workloads; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) before scheduling regulated or regional-residency migrations. You do not need coding skills for this lab—Gemini writes the structured formatting labels for you. On Windows, open the context menu on `.md` or `.html` sample files and select **Open with > Notepad** (on Mac, use **TextEdit**) to view and copy text cleanly.
 
 **Source-platform caveat (Claude UI and export flexibility):** Exact menu labels, export permissions, and file-creation toggles vary across Claude plans (Pro, Team, Enterprise, and Desktop) and organization policies. Because Gemini reads your exported notes by meaning rather than requiring a rigid file template, you can upload your real export as-is—or fall back to copying plain-text instructions directly from Claude settings—even if field names differ from the synthetic samples in `starter_pack/migration_samples/`. For live workshops, ask one volunteer user to verify export access 48 hours ahead of time and keep the synthetic samples ready as a fallback.
 
@@ -179,7 +179,7 @@ Schedule this recurring task to run every [day, time, and time zone such as Mond
 
 ## Plan for Claude Plugins, Cowork, and advanced surfaces
 
-Beyond Memories, Projects, individual Skills, and Artifacts, enterprise Claude deployments often rely on bundled Role Plugins, desktop Cowork folders, in-app extensions, and Claude Code developer hooks. Use the following parity matrix to set honest expectations and route each workload to the right Gemini Enterprise surface (check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes) for current roadmap status):
+Beyond Memories, Projects, individual Skills, and Artifacts, enterprise Claude deployments often rely on bundled Role Plugins, desktop Cowork folders, in-app extensions, and Claude Code developer hooks. Use the following parity matrix to set honest expectations and route each workload to the right Gemini Enterprise surface (check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) for current roadmap status):
 
 | Sticky Claude capability | GA status in Gemini Enterprise | Recommended Day 2 migration path |
 | :--- | :--- | :--- |
