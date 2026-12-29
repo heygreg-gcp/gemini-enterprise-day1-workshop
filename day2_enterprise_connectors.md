@@ -296,7 +296,7 @@ Technical teams that standardize high-stakes financial, inventory, or compliance
 
 ### Classify automation patterns and run a five-stage verifier for regulated workflows
 
-Classify enterprise automations into roughly **60% plain team skills** (briefings, drafting, digests), **20% deterministic workflow skills** (`SKILL.md`, `references/`, and Python state machine), and **20% standalone Specialist A2A agents** (high-risk writes, independent identity, or SLA boundaries; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) for native A2A connector status). For regulated multi-step reviews where unchecked chains compound errors, run five deterministic stages in Python:
+Classify enterprise automations into roughly **60% plain team skills** (briefings, drafting, digests), **20% deterministic workflow skills** (`SKILL.md`, `references/`, and Python state machine), and **20% standalone Specialist A2A agents** (high-risk writes, independent identity, or SLA boundaries; check [Gemini Enterprise release notes](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/release-notes) for built-in A2A connector status). For regulated multi-step reviews where unchecked chains compound errors, run five deterministic stages in Python:
 
 1. **Ingest and scope lock:** Download large files to `/workspace/`, SHA-256 hash inputs, record `run_id` and `playbook_version` in `/workspace/state.json`, and chunk text below **200 KiB**.
 2. **Bounded extraction:** Extract fields to strict JSON (`status`: `FOUND` or `ABSENT_IN_DOCUMENT`, value, non-empty verbatim `quote`, `page_ref`), retrying only missing or malformed entries.
